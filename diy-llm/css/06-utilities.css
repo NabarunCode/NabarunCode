@@ -1,0 +1,10 @@
+/* Layer utilities: sr-only, hidden, hover and touch hints. */
+/* ---- Router helpers: skip link, screen-reader announcer, headings that receive focus ---- */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:-1px;padding:0;border:0;}
+.hint-touch{display:none;}
+@media (hover:none){
+  .hint-fine{display:none;}
+}
+@media (hover:none){
+  .hint-touch{display:inline;}
+}

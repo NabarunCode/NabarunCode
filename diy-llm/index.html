@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>DIY LLM: take a language model apart, piece by piece</title>
+<!-- share:start (written by build/build_share.py) -->
+<meta name="description" content="A free, interactive course. Tokens, embeddings, attention, training and fine-tuning, in 16 short chapters and 32 live demos. Runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DIY LLM">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="DIY LLM: take a language model apart, piece by piece">
+<meta property="og:description" content="16 short chapters, 32 live demos, all in your browser. No install, no GPU, no PhD.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DIY LLM: take a language model apart, piece by piece">
+<meta name="twitter:description" content="16 short chapters, 32 live demos, all in your browser. No install, no GPU, no PhD.">
+<link rel="canonical" href="https://nabaruncode.github.io/NabarunCode/diy-llm/">
+<meta property="og:url" content="https://nabaruncode.github.io/NabarunCode/diy-llm/">
+<meta property="og:image" content="https://nabaruncode.github.io/NabarunCode/diy-llm/assets/welcome/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DIY LLM: take a language model apart, piece by piece">
+<meta name="twitter:image" content="https://nabaruncode.github.io/NabarunCode/diy-llm/assets/welcome/share.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
+<!-- share:end -->
+<link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/brand/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<script>/* theme before first paint: the saved choice, else light (DIY LLM's default) */
+(function(){ var t = new URLSearchParams(location.search).get("theme"); /* ?theme= previews a theme without saving it */
+  try{ if(!t){ var r = localStorage.getItem("diy:theme"); t = r ? JSON.parse(r).d : localStorage.getItem("lmc-theme"); } }catch(e){}
+  document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light"); })();</script>
+<link rel="stylesheet" href="styles.css?v=242">
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<!-- phones and small tablets: one app bar holds the menu, where you are, and the theme switch -->
+<header class="appbar" id="appbar">
+  <button class="ab-btn ab-menu" id="mobileToggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Chapters"></button>
+  <button class="ab-title" id="abTitle" type="button" aria-controls="sheet" aria-expanded="false"></button>
+  <button class="ab-btn ab-theme" data-theme-toggle type="button"></button>
+  <i class="ab-progress" aria-hidden="true"></i>
+</header>
+<div class="scrim" id="scrim" hidden></div>
+<!-- phones: the chapter's sections, opened from the app bar's title -->
+<div class="scrim sheet-scrim" id="sheetScrim" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <h2 class="sheet-title" id="sheetTitle"></h2>
+  <nav class="sheet-list" id="sheetList" aria-label="Sections"></nav>
+</div>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar" aria-label="Course">
+    <div class="brand">
+      <div class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><rect class="mark-ground" width="32" height="32" rx="7"/><rect x="5.5" y="13" width="7" height="6" rx="3" fill="#3454d1"/><rect x="14" y="13" width="5" height="6" rx="3" fill="#c9591a"/><rect x="20.5" y="13" width="6" height="6" rx="3" fill="#1f9d63"/></svg></div>
+      <div>
+        <div class="name">DIY LLM</div>
+        <div class="sub">Build one from scratch</div>
+      </div>
+      <button class="theme-btn" data-theme-toggle type="button"></button>
+    </div>
+    <!-- the learner's one model (Package D): hidden until Part III is opened or a choice is made -->
+    <div class="model-card" id="modelCard" hidden>
+      <a class="mc-main" id="mcMain" href="#project-setup">
+        <span class="mc-glyph mc-mark" id="mcMark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect class="mark-ground" width="32" height="32" rx="7"/><rect class="pill p1" x="5.5" y="13" width="7" height="6" rx="3"/><rect class="pill p2" x="14" y="13" width="5" height="6" rx="3"/><rect class="pill p3" x="20.5" y="13" width="6" height="6" rx="3"/></svg></span>
+        <span class="mc-text"><span class="mc-name" id="mcName">My first model</span><span class="mc-status" id="mcStatus"></span></span>
+        <span class="mc-dots" id="mcDots" aria-hidden="true"><i></i><i></i><i></i></span>
+      </a>
+      <button class="mc-more" id="mcMore" type="button" aria-expanded="false" aria-controls="mcPanel" aria-label="Rename or reset your model"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="13" cy="8" r="1.4"/></svg></button>
+      <div class="mc-panel" id="mcPanel" hidden>
+        <form class="mc-rename" id="mcRename">
+          <label for="mcInput">Name</label>
+          <input id="mcInput" type="text" maxlength="24" autocomplete="off" spellcheck="false">
+          <button class="btn sm" type="submit">Save</button>
+        </form>
+        <button class="mc-reset" id="mcReset" type="button">Reset my model</button>
+        <div class="mc-confirm" id="mcConfirm" hidden>
+          <p>Your shape, choices and simulated checkpoints go back to the defaults.</p>
+          <button class="btn sm" id="mcResetYes" type="button">Reset</button>
+          <button class="btn secondary sm" id="mcResetNo" type="button">Keep</button>
+        </div>
+      </div>
+    </div>
+    <nav id="sidebarNav" aria-label="Chapters"></nav>
+    <!-- Progress (round3 motivation E2): the bar, and an options button with an inline confirm (no modal) -->
+    <div class="read-count" id="readCount">
+      <div class="rc-row">
+        <div class="rc-bar" id="readBar"></div>
+        <button class="mc-more rc-more" id="rcMore" type="button" aria-expanded="false" aria-controls="rcPanel" aria-label="Progress options"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="13" cy="8" r="1.4"/></svg></button>
+      </div>
+      <div class="rc-panel" id="rcPanel" hidden>
+        <button class="mc-reset" id="rcReset" type="button">Reset reading progress</button>
+        <div class="mc-confirm" id="rcConfirm" hidden>
+          <p id="rcAsk"></p>
+          <button class="btn sm" id="rcYes" type="button">Clear</button>
+          <button class="btn secondary sm" id="rcNo" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="content" id="content"></div>
+  </main>
+</div>
+
+<script src="store.js?v=242"></script>
+<script src="model.js?v=242"></script>
+<script src="runtime.js?v=242"></script>
+<script src="content.js?v=242"></script>
+<script src="app.js?v=242"></script>
+</body>
+</html>
