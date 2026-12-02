@@ -1,0 +1,541 @@
+/* Layer layout: app shell, sidebar, app bar and drawer, content column, breadcrumb, pager. */
+.app{display:flex;
+  min-height:100vh;}
+/* ---------- Sidebar ---------- */
+.sidebar{width:var(--sidebar-w);
+  flex:0 0 var(--sidebar-w);
+  background:var(--bg-elev);
+  border-right:1px solid var(--border);
+  position:sticky;
+  top:0;
+  height:100vh;
+  overflow-y:auto;
+  padding:20px 14px 40px;}
+.brand{display:flex;
+  align-items:center;
+  gap:10px;
+  padding:6px 8px 18px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:14px;}
+/* the brand mark (aesthetics.md AES-B3): three pills in the part colors on a dark rounded square */
+.brand .mark{width:30px;height:30px;flex:none;display:block;}
+.brand .mark svg{display:block;width:100%;height:100%;}
+.brand .mark .mark-ground{fill:var(--mark-bg);}
+/* the wordmark: DIY LLM in Inter 700, the promise under it in the serif's italic (AES-B3) */
+.brand .name{font-weight:700;font-size:0.8824rem;letter-spacing:-.01em;}
+.brand .sub{font-family:var(--font-serif);font-style:italic;font-size:0.7059rem;color:var(--text-dim);}
+/* the model card (Package D): the learner's one model, under the brand */
+.model-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px;margin:0 0 14px;
+  border:1px solid var(--border);border-radius:10px;background:var(--bg-elev);}
+.mc-main{display:flex;align-items:center;gap:10px;min-width:0;min-height:52px;padding:6px 4px 6px 10px;border-radius:10px;color:inherit;text-decoration:none;}
+.mc-glyph{flex:none;width:28px;height:28px;border-radius:7px;background:var(--bg-elev-2);color:var(--text-dim);display:grid;place-items:center;}
+.mc-glyph svg{width:16px;height:16px;display:block;}
+.mc-text{display:grid;gap:1px;min-width:0;flex:1;}
+.mc-name{font-size:.875rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mc-status{font-size:.75rem;color:var(--text-faint);line-height:1.3;}
+.mc-dots{flex:none;display:flex;gap:4px;}
+.mc-dots i{width:6px;height:6px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--text-faint);}
+.mc-dots i.done{background:var(--ok);box-shadow:none;}
+.mc-dots i.sample{background:linear-gradient(to right, var(--ok) 50%, transparent 50%);box-shadow:inset 0 0 0 1.5px var(--ok);}
+.mc-more{width:40px;height:44px;margin-right:2px;border:0;border-radius:8px;background:none;color:var(--text-faint);cursor:pointer;display:grid;place-items:center;}
+.mc-more svg{width:16px;height:16px;fill:currentColor;}
+.mc-panel{grid-column:1 / -1;display:grid;gap:10px;padding:10px;border-top:1px solid var(--border);}
+.mc-rename{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;}
+.mc-rename label{grid-column:1 / -1;font-size:.75rem;font-weight:600;color:var(--text-dim);}
+.mc-rename input{min-width:0;height:36px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;font-size:.875rem;}
+.mc-reset{justify-self:start;padding:6px 0;border:0;background:none;color:var(--text-dim);font:inherit;font-size:.8125rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+.mc-confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.mc-confirm p{flex:1 1 100%;margin:0;font-size:.8125rem;color:var(--text-dim);line-height:1.4;}
+@media (hover:hover) and (pointer:fine){
+  .mc-main:hover .mc-name{color:var(--accent);}
+  .mc-more:hover{color:var(--text);background:var(--bg-elev-2);}
+}
+.part-toggle{display:flex;align-items:center;gap:6px;width:100%;text-align:left;background:none;border:none;
+  cursor:pointer;font:inherit;font-size:0.6176rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--text-faint);margin:18px 0 6px;padding:4px 8px;border-radius:6px;}
+.part-chevron{display:inline-block;transition:transform var(--t-fast);width:6px;height:8px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%);color:var(--accent);flex:none;transform:rotate(90deg);}
+.part-toggle.collapsed .part-chevron{transform:rotate(0deg);}
+.part-body{overflow:hidden;}
+.nav-group{margin-bottom:4px;}
+.nav-chapter{display:flex;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  text-align:left;
+  background:none;
+  border:none;
+  color:var(--text);
+  font:inherit;
+  font-size:0.7941rem;
+  font-weight:600;
+  padding:8px;
+  border-radius:8px;
+  cursor:pointer;}
+@media (hover:hover) and (pointer:fine){
+  .nav-chapter:hover{background:var(--bg-elev-2);}
+}
+.nav-chapter .nav-icon{flex:none;width:22px;height:22px;border-radius:6px;
+  background:var(--bg-elev-2);
+  display:flex;align-items:center;justify-content:center;}
+.nav-chapter.active .nav-icon{background:color-mix(in srgb, var(--accent) 16%, var(--bg-elev-2));}
+.nav-chapter .nav-icon svg{width:15px;height:15px;}
+.nav-chapter .nav-num{flex:none;min-width:13px;text-align:center;
+  font-size:0.5882rem;font-weight:700;color:var(--text-faint);font-variant-numeric:tabular-nums;}
+.nav-chapter.active .nav-num{color:var(--accent);}
+.nav-chapter .nav-title{flex:1;min-width:0;}
+/* fallback badge (front-matter items with no icon spec) */
+.nav-chapter .num{flex:none;width:22px;height:22px;border-radius:6px;
+  background:var(--bg-elev-2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.6471rem;color:var(--text-faint);font-weight:700;}
+.nav-sections{margin:2px 0 10px 40px;display:flex;flex-direction:column;gap:1px;}
+.nav-section{text-align:left;background:none;border:none;color:var(--text-dim);
+  font:inherit;font-size:0.7353rem;padding:6px 8px;border-radius:6px;cursor:pointer;
+  border-left:2px solid transparent;}
+/* ---------- Main ---------- */
+.main{flex:1;
+  min-width:0;
+  padding:48px 32px 120px;
+  display:flex;
+  justify-content:center;}
+.content{width:100%;
+  max-width:var(--maxw);}
+.eyebrow{color:var(--accent);
+  font-size:0.7353rem;
+  font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  margin:0 0 8px;}
+h1.page-title{font-size:2.3rem;
+  margin:0 0 6px;
+  letter-spacing:-.02em;
+  font-weight:800;}
+.hero{text-align:center;padding:14vh 0 8vh;}
+.hero h1{font-size:3rem;font-weight:850;letter-spacing:-.03em;margin:0 0 16px;
+  background:linear-gradient(135deg,var(--text),var(--accent) 70%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero p{font-size:1.2rem;color:var(--text-dim);max-width:600px;margin:0 auto 32px;}
+.hero .actions{display:flex;gap:14px;justify-content:center;}
+.chapter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,240px));gap:14px;margin-top:16px;}
+.chapter-grid-group{margin-top:28px;}
+.chapter-grid-group:first-child{margin-top:40px;}
+.chapter-grid-label{font-size:0.6471rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint);margin-bottom:10px;}
+.chapter-card{border:1px solid var(--border);border-radius:12px;padding:18px;background:var(--bg-elev);
+  text-align:left;cursor:pointer;color:var(--text);}
+@media (hover:hover) and (pointer:fine){
+  .chapter-card:hover{border-color:var(--accent);transform:translateY(-1px);}
+}
+.chapter-card .n{color:var(--accent);font-weight:800;font-size:.78rem;margin-bottom:6px;}
+.chapter-card .t{font-weight:700;margin-bottom:4px;}
+.chapter-card .d{font-size:.82rem;color:var(--text-dim);}
+/* ---------- Chapter text generated from markdoc (build/build_site.py) ---------- */
+.content :is(h2,h3){font-size:1.3rem;margin:36px 0 10px;letter-spacing:-.01em;line-height:1.3;}
+/* ---------- 2026-09-27 review fixes ---------- */
+/* theme switch lives at the top: in the sidebar's brand row (kept in view), and top-right on phones */
+.brand{position:sticky;top:-20px;z-index:3;background:var(--bg-elev);margin-top:-20px;padding-top:26px;}
+.theme-btn{margin-left:auto;flex:none;width:34px;height:34px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;
+  background:var(--bg-elev-2);border:1px solid var(--border);color:var(--text-dim);cursor:pointer;padding:0;}
+@media (hover:hover) and (pointer:fine){
+  .theme-btn:hover{color:var(--text);border-color:var(--text-faint);}
+}
+/* reading progress in the sidebar; read pages get a tick */
+.read-count{padding:0 8px 12px;font-size:0.6765rem;color:var(--text-faint);}
+.read-count strong{color:var(--text-dim);}
+.read-count-track{height:4px;border-radius:2px;background:var(--bg-elev-2);margin-top:6px;overflow:hidden;}
+.read-count-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-3));transition:width var(--t-base);}
+.nav-read{display:none;margin-left:auto;padding-left:6px;color:var(--accent-3);font-size:0.6471rem;font-weight:800;flex:none;}
+.nav-chapter.read .nav-read, .nav-section.read .nav-read{display:inline;}
+.nav-section{display:flex;align-items:center;width:100%;}
+/* information cards that aren't buttons must not look like buttons */
+.chapter-card.static{cursor:default;}
+/* ================= Design pass (2026-09-27): navigation, hierarchy, reading comfort ================= */
+/* The phone menu button sits over the sidebar's top-left, so the brand moves clear of it. */
+/* Top of the page: quiet context (where you are, how far along). Navigation lives at the bottom. */
+.context-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;
+  font-size:.8125rem;color:var(--text-faint);padding-bottom:14px;margin-bottom:28px;border-bottom:1px solid var(--border);}
+/* Bottom pager: two equal cards. The page name is primary; "Previous" / "Next" is a quiet caption. */
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:64px;padding-top:24px;border-top:1px solid var(--border);}
+.pager .spacer{display:block;}
+.navlink{display:flex;align-items:center;gap:14px;min-width:0;padding:16px 18px;border:1px solid var(--border);
+  border-radius:12px;background:var(--bg-elev);color:var(--text);text-decoration:none;transition:border-color var(--t-fast), background var(--t-fast);}
+.navlink-text{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.navlink-title{font-size:1rem;font-weight:650;line-height:1.3;color:var(--text);}
+.navlink-label{font-size:.8125rem;color:var(--text-faint);}
+.navlink-arrow{flex:none;font-size:1.1rem;color:var(--text-faint);}
+.navlink.prev{grid-column:1;}
+.navlink.next .navlink-text{align-items:flex-end;}
+.navlink.next .navlink-title, .navlink.next .navlink-arrow{color:var(--accent);}
+@media (max-width:640px){
+  .pager{gap:10px;}
+}
+@media (max-width:640px){
+  .navlink{padding:12px 14px;gap:10px;}
+}
+@media (max-width:640px){
+  .navlink-title{font-size:.9375rem;}
+}
+/* Header hierarchy: eyebrow names the chapter; one title weight across the site. */
+h1.page-title{font-size:2.25rem;font-weight:750;letter-spacing:-.02em;line-height:1.15;}
+.content :is(h2,h3){font-size:1.375rem;font-weight:700;}
+/* Welcome: no dead band between the hero and the chapter list. */
+.hero{padding:9vh 0 40px;}
+/* Title breathing room; the subtitle (headline) hugs the title it belongs to. */
+h1.page-title{margin:0 0 24px;}
+.app{position:relative;z-index:2;}
+.eyebrow{letter-spacing:.04em;}
+/* info cards: equal height, body grows */
+.chapter-card{display:flex;flex-direction:column;height:100%;}
+.chapter-card .d{flex:1;}
+/* ---- layout: use the width. Demos run wide; prose keeps a readable measure ---- */
+.main{padding:44px clamp(20px,3vw,48px) 120px;display:flex;justify-content:center;gap:48px;align-items:flex-start;}
+.content{max-width:min(1080px,100%);flex:1 1 auto;min-width:0;}
+/* one centered column: header, prose and demos share an axis */
+.content{max-width:min(var(--column),100%);margin:0 auto;}
+/* header: eyebrow with the Completed mark, then a heavy sans title */
+.eyebrow-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.eyebrow-row .eyebrow{margin:0;}
+h1.page-title{font-size:2.6rem;font-weight:800;letter-spacing:-.025em;line-height:1.1;margin-bottom:28px;}
+.done-flag{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-sans);font-size:.75rem;font-weight:600;
+  color:var(--text-dim);background:var(--bg-elev-2);border-radius:999px;padding:3px 10px 3px 6px;white-space:nowrap;}
+.done-flag svg{color:var(--accent-3);flex:none;}
+.done-flag[hidden]{display:none;}
+/* the header row keeps the mark's height reserved too, so the page never moves when it appears */
+.done-flag{line-height:1.4;}
+.eyebrow-row{min-height:calc(.75rem * 1.4 + 6px);}
+.crumb-arrows{display:inline-flex;gap:2px;flex:none;}
+.crumb-nav{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:8px;
+  background:none;color:var(--text-dim);cursor:pointer;padding:0;}
+.crumb-nav[aria-disabled="true"]{opacity:.3;cursor:default;}
+.crumbs{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;min-width:0;}
+.crumb-sep{color:var(--text-faint);opacity:.7;}
+.crumb-here{color:var(--text);font-weight:600;}
+.crumb-count{color:var(--text-faint);opacity:.8;margin-left:4px;font-variant-numeric:tabular-nums;}
+/* bottom of the page: a quiet link back, "Completed", and one solid Next button */
+.pager{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:56px;padding-top:22px;border-top:1px solid var(--border);}
+.pager .spacer{flex:1;}
+.pager-right{display:flex;align-items:center;gap:14px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end;}
+.navlink .navlink-title{font-size:.875rem;font-weight:500;line-height:1.3;}
+.navlink.prev .navlink-title, .navlink.prev .navlink-arrow{color:var(--text-dim);}
+.navlink.next .navlink-label{font-size:.875rem;font-weight:700;color:var(--on-accent);}
+.navlink.next .navlink-title{color:var(--on-accent);opacity:.9;}
+.navlink.next .navlink-arrow{color:var(--on-accent);}
+.navlink-arrow{font-size:1rem;}
+@media (max-width:640px){
+  .pager{gap:10px;}
+}
+@media (max-width:640px){
+  .navlink.prev{max-width:100%;}
+}
+@media (max-width:640px){
+  .pager-right{width:100%;justify-content:space-between;}
+}
+/* sidebar: a tinted panel; chapters only, with the open chapter's pages; progress pinned to the bottom */
+.sidebar{background:var(--sidebar-bg);display:flex;flex-direction:column;padding-bottom:0;}
+.brand{background:var(--sidebar-bg);}
+#sidebarNav{flex:1 0 auto;}
+.nav-sections{display:none;}
+.nav-group.current .nav-sections{display:flex;}
+.nav-chapter{font-weight:500;}
+.nav-chapter.active .nav-num{color:var(--text-dim);}
+.nav-read{color:var(--accent-3);opacity:.85;line-height:0;}
+.nav-read svg{width:13px;height:13px;}
+.nav-read svg path{stroke:var(--sidebar-bg);}
+.nav-chapter.read .nav-read, .nav-section.read .nav-read{display:inline-flex;}
+.read-count{position:sticky;bottom:0;margin:14px -14px 0;padding:12px 22px 16px;background:var(--sidebar-bg);border-top:1px solid var(--border);}
+.read-count-text{display:flex;justify-content:space-between;font-size:.75rem;color:var(--text-faint);font-weight:600;}
+.read-count-text strong{color:var(--text-dim);font-variant-numeric:tabular-nums;}
+.read-count-track{height:5px;border-radius:3px;background:color-mix(in srgb, var(--text-faint) 18%, transparent);margin-top:8px;}
+.read-count-fill{background:var(--accent-3);border-radius:3px;}
+.navlink-arrow{line-height:1;display:inline-flex;align-items:center;}
+.navlink{line-height:1.3;}
+@media (max-width:640px){
+  .pager-right{justify-content:flex-end;}
+}
+@media (max-width:640px){
+  h1.page-title{font-size:2.2rem;}
+}
+/* pager: back link | this page's "Page completed" | Next */
+.pager{display:grid;grid-template-columns:1fr auto 1fr;}
+.pager-mid{justify-self:center;}
+.pager-right{justify-self:end;margin-left:0;}
+@media (max-width:640px){
+  .pager{grid-template-columns:1fr 1fr;row-gap:12px;}
+}
+@media (max-width:640px){
+  .pager-mid{grid-column:1 / -1;grid-row:1;}
+}
+@media (max-width:640px){
+  .pager-right{width:auto;}
+}
+.main{gap:0;}
+/* the icon colors are pastel for the dark sidebar; on the light sidebar they are darkened to stay legible */
+:root .nav-chapter .nav-icon{color:var(--ic);}
+/* light sidebar: symbols need 3:1 (a light touch of darkening); the "Abc" text glyph needs 4.5:1 */
+:root[data-theme="light"] .nav-chapter .nav-icon{color:color-mix(in srgb, var(--ic) 72%, var(--shade));}
+:root[data-theme="light"] .nav-chapter .nav-icon > span{color:color-mix(in srgb, var(--ic) 48%, var(--shade));}
+/* titles never push the page sideways: long single words hyphenate on the smallest phones */
+h1.page-title{overflow-wrap:break-word;hyphens:auto;}
+@media (max-width:360px){
+  h1.page-title{font-size:1.9rem;}
+}
+.context-bar{min-width:0;}
+/* the welcome buttons wrap onto two rows on very narrow phones instead of overflowing */
+.hero .actions{flex-wrap:wrap;}
+@media (max-width:360px){
+  .hero .actions .btn{padding:0 18px;}
+}
+.crumbs{flex-wrap:nowrap;align-items:center;overflow:hidden;white-space:nowrap;min-width:0;}
+.crumbs > *{flex:none;}
+.crumbs.no-part .crumb-part, .crumbs.no-chapter .crumb-chapter{display:none;}
+.crumbs .crumb-here{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;}
+/* footer: the two sides are exactly equal (minmax(0,1fr)), so "Page completed" sits at the true center
+   whatever the page titles are; titles stay on one line and both links read the same way:
+   "<- Previous title" and "Next title ->" */
+.pager{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:16px;}
+.pager-right{display:flex;justify-content:flex-end;}
+.navlink{max-width:100%;}
+.navlink .navlink-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.navlink.next .navlink-title{opacity:1;font-weight:600;}
+.navlink.prev .navlink-title{font-weight:500;}
+@media (max-width:640px){
+  .pager{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+}
+@media (max-width:640px){
+  .pager-right{grid-column:2;grid-row:2;}
+}
+.part-chevron{order:2;color:var(--text-faint);font-size:0.5294rem;opacity:0;transition:opacity var(--t-fast), transform var(--t-fast);}
+.part-toggle:focus-visible .part-chevron, .part-toggle.collapsed .part-chevron{opacity:1;}
+@media (hover:hover) and (pointer:fine){
+  .part-toggle:hover .part-chevron{opacity:1;}
+}
+/* chapter rows: one line, smaller type, a plain colored glyph instead of a tinted tile */
+.nav-group{margin-bottom:1px;}
+.nav-chapter{font-size:.8125rem;font-weight:500;padding:6px 10px;gap:10px;border-radius:8px;line-height:1.3;}
+.nav-chapter .nav-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.nav-chapter .nav-icon, .nav-chapter.active .nav-icon{width:18px;height:18px;background:none;border-radius:0;}
+.nav-chapter .nav-icon svg{width:16px;height:16px;}
+.nav-chapter .nav-num{display:none;}
+/* the read tick: small and soft */
+.nav-read{opacity:.75;}
+.nav-read svg{width:12px;height:12px;}
+/* the open chapter's pages: a light indented list, no ticks of their own */
+.nav-sections{margin:2px 0 8px 28px;gap:0;}
+.nav-section{font-size:.78rem;padding:4px 10px;color:var(--text-dim);border-left:1.5px solid var(--border);border-radius:0 6px 6px 0;}
+.nav-section.read .nav-read{display:none;}
+/* section rows never show the tick (the chapter row does) */
+/* brand: one line; on phones the menu button sits at its left and the theme switch is the floating one */
+.brand .sub{white-space:nowrap;}
+@media (max-width:900px){
+  .brand .theme-btn{display:none;}
+}
+/* footer on phones: full-width rows (Next first), so every title fits on one line */
+@media (max-width:640px){
+  .pager{grid-template-columns:1fr;row-gap:10px;}
+}
+@media (max-width:640px){
+  .pager-mid{grid-column:1;grid-row:1;}
+}
+@media (max-width:640px){
+  .pager-right{grid-column:1;grid-row:2;}
+}
+@media (max-width:640px){
+  .pager > .spacer{display:none;}
+}
+@media (max-width:640px){
+  .pager-right .navlink.next, .pager > .navlink.prev{width:100%;}
+}
+/* desktop: a title too long for its half wraps onto a second line inside a rounded box, instead of being cut */
+@media (min-width:641px){
+  .navlink .navlink-title{white-space:normal;overflow:visible;text-overflow:clip;}
+}
+@media (min-width:641px){
+  .navlink.next .navlink-title{text-align:left;}
+}
+/* ---- footer, final layout: "Page completed" on its own centered line (shown once read), then the back
+   link and the Next button, each with half the width so every title fits on one line ---- */
+.pager{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;row-gap:14px;align-items:center;}
+.pager-mid{grid-column:1 / -1;grid-row:1;justify-self:center;}
+/* its line is always reserved: showing the mark as the reader reaches the pager must not push Next down
+   under their pointer (one line of the flag: .75rem text at line-height 1.4, plus 3px padding top and bottom) */
+.pager-mid{display:flex;justify-content:center;min-height:calc(var(--fs-ui-sm) * 1.4 + 6px);}   /* the chip's own size: its text and padding */
+.pager-right{grid-column:2;grid-row:2;justify-self:end;width:auto;}
+.navlink .navlink-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.navlink-arrow{display:inline-flex;align-items:center;line-height:0;}
+.navlink-arrow svg{display:block;}
+@media (max-width:640px){
+  .pager{grid-template-columns:minmax(0,1fr);row-gap:10px;}
+}
+@media (max-width:640px){
+  .pager-right{grid-column:1;grid-row:2;justify-self:stretch;}
+}
+@media (max-width:640px){
+  .pager > .spacer{display:none;}
+}
+/* the row wraps below on a phone; an arrow pointing at nothing reads as a glitch */
+/* ---- Phone app bar and drawer (Package A4). One bar replaces the floating corner buttons. ---- */
+.appbar, .scrim{display:none;}
+@media (max-width:900px){
+  .appbar.away{transform:translateY(-100%);}
+}
+@media (max-width:900px){
+  .ab-btn{flex:none;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:none;
+    background:none;border-radius:10px;color:var(--text-dim);cursor:pointer;padding:0;}
+}
+@media (max-width:900px){
+  @media (hover:hover) and (pointer:fine){
+  .ab-btn:hover{color:var(--text);background:var(--bg-elev-2);}
+}
+}
+@media (max-width:900px){
+  .ab-title{flex:1;min-width:0;text-align:center;font-size:.875rem;font-weight:600;color:var(--text);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+}
+@media (max-width:900px){
+  .ab-progress{position:absolute;left:0;bottom:-1px;height:2px;width:var(--read,0%);background:var(--accent);opacity:.7;}
+}
+@media (max-width:900px){
+  .main{padding:68px 16px 100px;}
+}
+/* the app bar says where you are */
+@media (max-width:900px){
+  .scrim{display:block;position:fixed;inset:0;z-index:54;background:rgb(0 0 0 / .32);}
+}
+@media (max-width:900px){
+  .scrim[hidden]{display:none;}
+}
+@media (max-width:900px){
+  body.sidebar-open{overflow:hidden;}
+}
+@media (max-width:900px){
+  .sidebar{width:min(320px,86vw);height:100vh;height:100dvh;}
+}
+/* one stacking order for the whole page: app bar 50 < scrim 54 < drawer 55 (the .app layer would trap the drawer below the scrim) */
+@media (max-width:900px){
+  .app{z-index:auto;}
+}
+@media (max-width:900px){
+  .main{position:relative;z-index:2;}
+}
+.skip-link{position:absolute;left:50%;transform:translateX(-50%);top:-60px;white-space:nowrap;z-index:100;padding:10px 14px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:650;text-decoration:none;}
+.skip-link:focus{top:12px;}
+@media (pointer:coarse){
+  .crumb-nav{min-width:44px;}
+}
+@media (pointer:coarse){
+  .part-toggle{min-height:44px;}
+}
+
+/* ---- Sidebar (Package C2: round3 motivation C2, uiux C-UX4, visual C5, mobile C-MOB-4) ----
+   Rows wrap instead of cutting titles; numbered chapters keep a 14px slot on the right for their state (empty,
+   a ring filling as sections are read, a check when the chapter is read); the open chapter's sections carry a
+   dot (hollow, filled once read); glyphs take their part's color; Progress counts chapters. */
+.nav-chapter .nav-title{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25;}
+.nav-chapter .nav-icon{color:var(--ic);opacity:.85;}
+.nav-chapter.active .nav-icon{opacity:1;}
+:root[data-theme="light"] .nav-chapter .nav-icon, :root[data-theme="light"] .nav-chapter .nav-icon > span{color:var(--ic);}
+.nav-chapter.counted .nav-read{display:inline-flex;flex:none;width:14px;height:14px;margin-left:auto;padding-left:0;opacity:1;
+  border-radius:50%;align-items:center;justify-content:center;}
+.nav-chapter.counted .nav-read svg{display:none;width:14px;height:14px;color:var(--ok);}
+.nav-chapter.counted.read .nav-read svg{display:block;}
+.nav-chapter.counted.read .nav-read svg path{stroke:var(--sidebar-bg);}
+.nav-chapter.counted.partial .nav-read{background:conic-gradient(var(--ok) calc(var(--p) * 360deg), color-mix(in srgb, var(--text-faint) 25%, transparent) 0);
+  -webkit-mask:radial-gradient(circle, transparent 4.5px, black 5px);mask:radial-gradient(circle, transparent 4.5px, black 5px);}
+.nav-section{gap:8px;line-height:1.25;white-space:normal;}
+.nav-section .nav-dot{flex:none;width:6px;height:6px;border-radius:50%;border:1.5px solid var(--text-faint);box-sizing:border-box;}
+.nav-section.read .nav-dot{background:var(--ok);border-color:var(--ok);}
+.nav-section.active{font-weight:600;}
+.nav-label{font-family:var(--font-sans);font-size:.75rem;font-weight:600;color:var(--text-faint);margin:20px 10px 4px;}
+.nav-label:first-child{margin-top:4px;}
+/* the list fades out above the pinned Progress panel while there is more below */
+.read-count::before{content:"";position:absolute;left:0;right:0;top:-25px;height:24px;pointer-events:none;
+  background:linear-gradient(transparent, var(--sidebar-bg));opacity:0;transition:opacity var(--t-fast);}
+.sidebar.more-below .read-count::before{opacity:1;}
+.read-count{position:sticky;}
+/* small laptops and short windows: tighter rows so the whole course list fits (C-MOB-4) */
+@media (min-width:901px) and (max-height:820px){
+  .nav-chapter{padding:4px 10px;}
+  .nav-section{padding:3px 10px;}
+  .part-toggle{margin:12px 0 0;}
+  .brand{padding-top:18px;padding-bottom:10px;}
+  .brand .sub{display:none;}
+  .read-count{padding:8px 22px 10px;}
+}
+@media (max-width:900px) and (max-height:500px){
+  .brand .sub{display:none;} .brand{padding-block:10px;}
+}
+/* the "Next section" link shows a small check once its section is read */
+.next-section.read a::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:50%;
+  background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.2 6.2l1.8 1.8 3.8-4' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat;}
+
+/* ---- App bar at every width (Package C3: round3 decision 8, visual C7, uiux C-UX1, mobile C-MOB-1/2) ----
+   Desktop: the breadcrumb bar is pinned at the top of the column, on the page background (no blur), with a
+   hairline once the page has scrolled and a thin reading-progress line. In short windows it steps out of the way
+   while you read down. Section links land their h2 16px under it. */
+@media (min-width:901px){
+  html{scroll-padding-top:48px;}
+  /* as wide as the column, so a demo card never slides past its edges; the trail sits on the text's edge */
+  .content > .context-bar{position:sticky;top:0;z-index:20;height:48px;margin-top:-4px;background:var(--bg);
+    max-width:var(--column);margin-inline:auto;padding-inline:calc((var(--column) - var(--measure)) / 2);box-sizing:border-box;
+    transition:transform var(--t-base) var(--ease-out);}
+  .content > .context-bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--border);opacity:0;}
+  .content > .context-bar.scrolled::after{opacity:1;}
+  .content > .context-bar .cb-progress{position:absolute;left:0;bottom:0;height:2px;width:var(--read, 0%);background:var(--accent);opacity:.6;}
+  .content > .context-bar.away{transform:translateY(-100%);}
+}
+.cb-progress{display:block;}
+.crumbs.at-top .crumb-sec-sep{display:none;}
+/* phones: the title in the app bar is a button that opens the chapter's sections */
+.ab-title{border:0;background:none;font:inherit;min-height:44px;}   /* a 44px target on touch (a11y targets) */
+.ab-title:disabled{color:inherit;opacity:1;}
+.ab-title:not(:disabled)::after{content:"";display:inline-block;width:6px;height:6px;margin-left:7px;vertical-align:2px;
+  border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);opacity:.6;}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:56;max-height:70dvh;overflow:auto;background:var(--bg-elev);
+  border-radius:16px 16px 0 0;box-shadow:0 -10px 30px rgb(0 0 0 / .18);padding:8px 0 calc(12px + env(safe-area-inset-bottom));
+  transform:translateY(100%);transition:transform .22s ease;}
+.sheet.open{transform:none;}
+.sheet .grab{width:36px;height:4px;border-radius:2px;background:var(--border);margin:6px auto 10px;}
+.sheet-title{font-family:var(--font-sans);font-size:.875rem;font-weight:600;color:var(--text-faint);margin:0 20px 6px;}
+.sheet-list a{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 20px;color:var(--text);text-decoration:none;font-family:var(--font-sans);font-size:.9375rem;}
+.sheet-list a[aria-current]{color:var(--accent);font-weight:600;}
+.sheet-name{flex:1;min-width:0;}
+.sheet-time{flex:none;color:var(--text-faint);font-size:.8125rem;font-variant-numeric:tabular-nums;}
+.sheet-dot{flex:none;width:7px;height:7px;border-radius:50%;border:1.5px solid var(--text-faint);box-sizing:border-box;}
+.sheet-dot.read{background:var(--ok);border-color:var(--ok);}
+.sheet-scrim{z-index:55;}
+@media (min-width:901px){ .sheet, .sheet-scrim{display:none;} }
+/* footer pills: one height, the control size (visual C6: both 44px, at every width) */
+.pager .navlink{min-height:44px;box-sizing:border-box;}
+/* a section label sits on an invisible bold copy of itself, so each row is always as tall as its bold version:
+   turning bold when current never rewraps a row and moves the ones below (no layout shift) */
+.nav-section .nav-sec-title{display:grid;min-width:0;}
+.nav-section .nav-sec-title > span:first-child, .nav-section .nav-sec-title::after{grid-area:1 / 1;}
+.nav-section .nav-sec-title::after{content:attr(data-text);font-weight:600;visibility:hidden;}
+
+/* Progress options (round3 motivation E2) */
+.rc-row{display:flex;align-items:center;gap:6px;}
+.rc-bar{flex:1;min-width:0;}
+.mc-more.rc-more{width:32px;height:32px;margin:0 -8px 0 0;flex:none;}
+.rc-panel{display:grid;gap:8px;padding-top:10px;}
+@media (pointer:coarse){ .mc-more.rc-more{width:44px;height:44px;} }
+
+/* section minutes in the sidebar (round3 learning E-5) */
+.nav-section{display:flex;align-items:center;}
+.nav-section .nav-sec-title{flex:1;min-width:0;}
+.nav-sec-time{flex:none;margin-left:8px;font-size:.6875rem;color:var(--text-faint);font-variant-numeric:tabular-nums;}
+
+/* the quick check answered: a small star beside the read mark (round3 learning E-3) */
+.nav-checked{margin-left:auto;padding-left:6px;display:inline-flex;flex:none;line-height:0;color:var(--text-faint);}
+.nav-checked svg{width:12px;height:12px;}
+.nav-checked:not([hidden]) + .nav-read{margin-left:0;}
+
+/* the model card's growing mark (round3 aesthetics AES-D5): empty pills, each filled in its part's color */
+.mc-mark{background:none;}
+.mc-mark svg{width:28px;height:28px;}
+.mc-mark .mark-ground{fill:var(--bg-elev-2);}
+.mc-mark .pill{fill:var(--border);transition:fill var(--motion-fill) var(--ease-sig);}
+.mc-mark.f1 .p1{fill:var(--part-1);}
+.mc-mark.f2 .p2{fill:var(--part-2);}
+.mc-mark.f3 .p3{fill:var(--part-3);}
+
+/* viewport-fit=cover: in landscape on a notched phone, keep the page clear of the side insets (zero everywhere else) */
+body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);}
