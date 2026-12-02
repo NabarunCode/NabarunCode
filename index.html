@@ -1370,6 +1370,76 @@ nav {
 }
 
 
+/* compact card for a smaller project, below the featured ones */
+.project-compact {
+    margin-top: 18px;
+    padding: 34px 45px;
+    gap: 50px;
+}
+
+.project-compact h3 {
+    font-size: clamp(24px, 3vw, 34px);
+    margin-bottom: 14px;
+}
+
+.project-compact .project-tags,
+.project-compact .project-link {
+    margin-top: 20px;
+}
+
+/* a tiny, decorative version of the plugin's card */
+.usage-mini {
+    display: grid;
+    gap: 16px;
+
+    padding: 20px 22px;
+
+    border: 1px solid var(--line);
+    background: var(--bg);
+}
+
+.usage-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    row-gap: 7px;
+
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.usage-row b {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.usage-row i {
+    grid-column: 1 / -1;
+    position: relative;
+
+    height: 5px;
+    border-radius: 3px;
+
+    background:
+        linear-gradient(var(--green), var(--green))
+            0 0 / var(--fill) 100% no-repeat,
+        var(--line);
+}
+
+/* the pace tick: how far through the window the clock is */
+.usage-row i.has-tick::after {
+    content: "";
+    position: absolute;
+    top: -3px;
+    left: var(--tick);
+
+    width: 2px;
+    height: 11px;
+
+    background: var(--muted);
+}
+
+
 /* =========================================================
    AI LAB
 ========================================================= */
@@ -2360,6 +2430,10 @@ footer strong {
 
     .project {
         padding: 28px;
+    }
+
+    .project-compact {
+        gap: 28px;
     }
 
     .pipeline {
@@ -4143,6 +4217,81 @@ nav.scrolled {
 
             </div>
 
+
+        </div>
+
+    </div>
+
+
+    <div class="project project-compact">
+
+
+        <div>
+
+            <div class="project-kicker">
+                OPEN-SOURCE TOOL · CLAUDE CODE PLUGIN
+            </div>
+
+
+            <h3>
+                usage-bars
+            </h3>
+
+
+            <p class="project-description">
+
+                See your Claude Code limits before you hit them.
+                Context window, 5-hour limit, weekly limit and
+                session cost, live above the prompt box, with a
+                pace forecast that warns you before you run out.
+
+            </p>
+
+
+            <div class="project-tags">
+
+                <span>TYPESCRIPT</span>
+                <span>CLAUDE CODE</span>
+                <span>PLUGIN</span>
+                <span>DEVELOPER TOOLS</span>
+                <span>MIT</span>
+
+            </div>
+
+
+            <a
+                href="https://github.com/NabarunCode/claude-usage-bars"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="project-link">
+
+                VIEW ON GITHUB ↗
+
+            </a>
+
+        </div>
+
+
+        <div class="project-side" aria-hidden="true">
+
+            <div class="usage-mini">
+
+                <div class="usage-row">
+                    <span>Context</span><b>42%</b>
+                    <i style="--fill:42%"></i>
+                </div>
+
+                <div class="usage-row">
+                    <span>5-hour limit</span><b>58%</b>
+                    <i class="has-tick" style="--fill:58%;--tick:47%"></i>
+                </div>
+
+                <div class="usage-row">
+                    <span>Weekly limit</span><b>31%</b>
+                    <i class="has-tick" style="--fill:31%;--tick:40%"></i>
+                </div>
+
+            </div>
 
         </div>
 
