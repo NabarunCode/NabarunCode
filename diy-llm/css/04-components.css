@@ -374,6 +374,13 @@ h1.page-title + .headline{margin:-14px 0 28px;}
 @media (max-width:480px){
   .btnrow{width:100%;}
 }
+/* phones: a long label wraps inside its own button, never past it; empty-state actions stack (review 2026-12 MOB-01) */
+@media (max-width:480px){
+  .btnrow > .btn{white-space:normal;height:auto;min-height:44px;line-height:1.25;padding-block:8px;text-align:center;}
+  .btnrow.empty-actions{grid-template-columns:1fr;}
+}
+a.btn{text-decoration:none;}
+a.btn:not(.secondary){color:var(--on-accent);}
 /* links that used to be buttons keep their look */
 a.nav-chapter, a.nav-section, a.chapter-card, a.crumb-nav, .hero a.btn{text-decoration:none;color:inherit;}
 .hero a.btn{display:inline-flex;align-items:center;justify-content:center;}
@@ -431,7 +438,10 @@ body[data-part="0"] .lede::after{display:none;}
 .prose pre, .prose pre code{background:var(--code-surface);color:var(--code-ink);}
 .prose pre{border:1px solid var(--code-border);border-radius:var(--r-md);padding:14px 16px;font:400 var(--fs-code)/1.6 var(--font-mono);
   font-variant-ligatures:none;tab-size:4;overflow-x:auto;box-shadow:none;}
-@media (max-width:640px){ .prose pre{white-space:pre-wrap;overflow-wrap:anywhere;} }
+/* code keeps its lines on phones and scrolls sideways, with the .overflows fade as the cue; code inside pre is
+   never shrunk a second time (review 2026-12 TYP-01) */
+.prose pre code{font-size:inherit;}
+@media (max-width:640px){ .prose pre{white-space:pre;overflow-x:auto;} }
 :where(.prose) :not(pre) > code{font-size:.84em;padding:.1em .35em;border-radius:var(--r-xs);background:var(--bg-elev-2);color:var(--text);}
 /* demo and figure titles are h3s that look like card titles */
 :is(.prose, .wb-tool) :is(h2, h3):is(.pg-label, .fig-title){font:650 var(--fs-card-title)/1.3 var(--font-sans);letter-spacing:0;margin:0;color:var(--text-strong);max-width:none;}
@@ -456,3 +466,5 @@ h2:hover > .copy-link,h3:hover > .copy-link,.pg-head:hover > .copy-link,.copy-li
 .copy-link{flex:none;}
 .copy-link.copied{opacity:1;color:var(--ok);}
 .copy-link.copied{width:auto;padding:0 8px;gap:4px;font:600 .75rem/1 var(--font-sans);}
+/* every button uses the UI font, wherever it sits in prose (review 2026-12 UX-09, EXP-X-07) */
+.prose :is(.btn, button.btn){font-family:var(--font-sans);}

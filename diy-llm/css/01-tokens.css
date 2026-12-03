@@ -97,7 +97,7 @@
 @media (min-width:901px) and (max-width:1100px){:root{--sidebar-w:240px;}}
 /* Type scale, frame and spacing (round3/tokens.md 3 to 6, typography C1). Phone values at 640px and below. */
 :root{--fs-title:3rem;--fs-h2:2.125rem;--fs-h3:1.5rem;--fs-lede:1.4375rem;--fs-section-lede:1.25rem;--fs-body:1.25rem;--fs-pull:1.5rem;
-  --fs-aside:1.0625rem;--fs-card-title:1rem;--fs-ui:.9375rem;--fs-ui-sm:.84375rem;--fs-crumb:.8125rem;--fs-caption:.78125rem;
+  --fs-aside:1.125rem;--fs-card-title:1rem;--fs-ui:.9375rem;--fs-ui-sm:.84375rem;--fs-crumb:.8125rem;--fs-caption:.78125rem;
   --fs-label:.6875rem;--fs-eyebrow:.75rem;--fs-stat:1.25rem;--fs-code:.8125rem;--lh-body:1.7;
   --frame:680px;--pad-frame:20px;--sp-block:40px;--sp-h2-above:72px;--sp-h2-below:12px;--sp-h3-above:48px;--sp-h3-below:12px;
   --paper:#faf6ee;--r-xs:5px;--r-sm:8px;--r-md:10px;--r-lg:14px;--r-pill:999px;

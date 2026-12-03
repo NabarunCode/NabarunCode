@@ -20,7 +20,7 @@ const CHAPTER_DESCRIPTIONS = {
   "fine-tuning-data": "Choosing demonstrations for supervised fine-tuning.",
   "supervised-fine-tuning": "Running the fine-tuning pass.",
   "direct-preference-optimization": "Teaching taste from comparisons.",
-  chat: "Talking to what you built."
+  chat: "Three stages, one prompt, side by side."
 };
 
 let currentChapter = "welcome";
@@ -203,16 +203,25 @@ function mountQuickChecks(root){
     DIY.runtime.loadDep("checks").then(()=>{ if(root.isConnected) mountQuickChecks(root); }).catch(err=> console.error(err));
     return;
   }
+  // answers saved before the options were reordered (review 2026-12 LRN-01) are remapped once, by meaning
+  { const st = checksState();
+    if(st.__v !== 2){
+      Object.keys(st).forEach(c=>{ const a = (st[c] || {}).answers, qs = QUICK_CHECKS[c]; if(!a || !qs) return;
+        Object.keys(a).forEach(qi=>{ const m = qs[qi] && qs[qi].m; if(m && Number.isInteger(a[qi]) && m[a[qi]] !== undefined) a[qi] = m[a[qi]]; }); });
+      st.__v = 2; DIY.store.set("checks", st);
+    } }
   root.querySelectorAll(".quick-check[data-cid]").forEach(host=>{
     const cid = host.dataset.cid, qs = QUICK_CHECKS[cid];
     if(!qs || host.childElementCount) return;
-    host.appendChild(h("p",{class:"qc-k"}, cid === "recap" ? "Review" : "Quick check", h("span",{class:"qc-sub"}, ` · optional · ${qs.length} questions`)));
+    host.appendChild(h("p",{class:"qc-k"}, cid === "recap" ? "Review" : "Quick check", h("span",{class:"qc-sub"}, ` · optional · ${qs.length} questions` + (cid === "recap" ? "" : ", then the one-breath recap"))));
     qs.forEach((q, qi)=>{
       const fb = h("p",{class:"qc-fb", role:"status"});
       const name = `qc-${cid}-${qi}`;
       const fs = h("fieldset",{class:"qc-q"}, h("legend",{html: q.q}));
-      const show = pick=>{
+      let misses = 0;
+      const show = (pick, fresh)=>{
         const right = pick === q.a;
+        if(fresh && !right) misses++;
         fb.className = "qc-fb " + (right ? "right" : "wrong");
         // the words carry the verdict; the glyph is drawn (no font has to hold it) and green or red is a second channel
         const glyph = right ? '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -224,14 +233,17 @@ function mountQuickChecks(root){
           const label = sec && sec !== ch.sections[0] ? sec.title : (CHAPTER_NUMBERS[rc] && rc !== currentChapter ? `Chapter ${CHAPTER_NUMBERS[rc]}, ${ch.title}` : ch.title);
           fb.append(" ", h("a",{class:"qc-reread", href: hrefFor(rc, rs || ch.sections[0].id), onclick: e=>{ if(rc === currentChapter) sectionLink(e, rc, rs || ch.sections[0].id); }}, `Reread: ${label}`));
         }
-        fs.querySelectorAll("label").forEach((l, i)=>{ l.classList.toggle("picked", i === pick); l.classList.toggle("is-right", right && i === pick); l.classList.toggle("is-wrong", !right && i === pick); });
+        // a second wrong pick shows the right answer, so nobody leaves without it (review 2026-12 UX-10)
+        const tell = !right && misses >= 2;
+        if(tell){ const ans = document.createElement("span"); ans.innerHTML = q.o[q.a]; const rr = fb.querySelector(".qc-reread"), bits = [" The answer: ", h("b",{class:"qc-answer"}, ans.textContent.replace(/[.!?]$/, "")), ". "]; if(rr) rr.before(...bits); else fb.append(...bits); }
+        fs.querySelectorAll("label").forEach((l, i)=>{ l.classList.toggle("picked", i === pick); l.classList.toggle("is-right", (right && i === pick) || (tell && i === q.a)); l.classList.toggle("is-wrong", !right && i === pick); });
       };
       q.o.forEach((o, oi)=>{
         const input = h("input",{type:"radio", name, value: String(oi)});
         input.addEventListener("change", ()=>{
           const st = checksState(); st[cid] = st[cid] || {answers: {}}; st[cid].answers = st[cid].answers || {};
           st[cid].answers[qi] = oi; DIY.store.set("checks", st);
-          show(oi); paintChecked();
+          show(oi, true); paintChecked();
         });
         fs.appendChild(h("label",{class:"qc-opt"}, input, h("span",{html: o})));
       });
@@ -376,7 +388,13 @@ async function copyText(text){
     ta.remove(); return ok;
   }
 }
-const absoluteLink = frag=> location.href.split("#")[0] + "#" + frag;
+// A copied link points at the chapter's share page, so a pasted link previews as that chapter, not as Welcome; the
+// page forwards to the section. The base is the canonical address, so arrival junk (?theme, index.html, fbclid) is
+// never copied (review 2026-12 PUB-03, ENG-06).
+const siteBase = ()=> { const c = document.querySelector('link[rel=canonical]');
+  return c ? c.href.replace(/[?#].*$/, "") : location.href.split(/[?#]/)[0].replace(/index\.html$/, ""); };
+const absoluteLink = frag=> { const [cid, sec] = frag.split("/");
+  return CHAPTERS[cid] && !CHAPTERS[cid].hero ? `${siteBase()}share/${cid}.html${sec ? "#" + sec : ""}` : `${siteBase()}#${frag}`; };
 function linkButton(frag, what){
   return h("button",{type:"button", class:"copy-link", "aria-label": `Copy link to this ${what}`, title: "Copy link", html: LINK_ICON,
     onclick: async e=>{ e.preventDefault(); e.stopPropagation(); const b = e.currentTarget;
@@ -405,6 +423,21 @@ function sectionLink(e, cid, sec){
   try{ history.replaceState({y: Math.round(window.scrollY)}, ""); history.pushState(null, "", hrefFor(cid, sec)); }catch(x){}
   scrollToSection(sec, true);
 }
+// Keep a deep-linked target in place while demos and images above it mount and change height (review 2026-12
+// UX-03): re-anchor on every resize of #content for up to 2 s, and stop at the reader's first wheel, touch or key.
+let unpin = null;
+function pinTarget(el, block){
+  if(unpin) unpin();
+  const content = document.getElementById("content");
+  if(!el || !content || !window.ResizeObserver) return;
+  let done = false;
+  const ro = new ResizeObserver(()=>{ if(!done && el.isConnected) el.scrollIntoView({block}); });
+  const stop = ()=>{ if(done) return; done = true; ro.disconnect(); clearTimeout(timer);
+    ["wheel", "touchstart", "keydown", "mousedown"].forEach(t=> window.removeEventListener(t, stop, true)); unpin = null; };
+  const timer = setTimeout(stop, 2000);
+  ["wheel", "touchstart", "keydown", "mousedown"].forEach(t=> window.addEventListener(t, stop, {capture: true, passive: true}));
+  ro.observe(content); unpin = stop;
+}
 // Bring a section's h2 to the top (under the app bar) and give it focus; the chapter's first section is its top.
 let spyLock = null;
 function scrollToSection(sec, smooth){
@@ -413,7 +446,7 @@ function scrollToSection(sec, smooth){
   const behavior = smooth && !(DIY.reduced && DIY.reduced.matches) ? "smooth" : "auto";
   spyLock = sec || first;   // the spy follows this jump until the reader scrolls on their own
   jumping = true;
-  if(el){ el.scrollIntoView({behavior, block:"start"}); const h2 = el.querySelector("h2"); if(h2) h2.focus({preventScroll:true}); }
+  if(el){ el.scrollIntoView({behavior, block:"start"}); const h2 = el.querySelector("h2"); if(h2) h2.focus({preventScroll:true}); if(behavior === "auto") pinTarget(el, "start"); }
   else { window.scrollTo({top:0, behavior}); const h1 = document.querySelector("#content h1"); if(h1){ h1.setAttribute("tabindex","-1"); h1.focus({preventScroll:true}); } }
   setSection(spyLock);
 }
@@ -510,6 +543,11 @@ const TILE = {
   build: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5L12 12l8-4.5M12 12v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
   play: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',
 };
+// "Dec 2026", from the date the build stamps into index.html (review 2026-12 BEN-11)
+function updatedLabel(){
+  const m = document.querySelector('meta[name="diy-updated"]'), d = m && new Date(m.content + "T12:00:00Z");
+  return d && !isNaN(d) ? d.toLocaleDateString("en-US", {month:"short", year:"numeric", timeZone:"UTC"}) : "Dec 2026";
+}
 function buildWelcome(){
   const nums = Object.keys(CHAPTER_NUMBERS), done = nums.filter(isChapterRead).length, total = nums.length;
   const next = nextUp(), started = completedSections.size > 0 || !!readLast();
@@ -517,7 +555,8 @@ function buildWelcome(){
   wrap.appendChild(h("header",{class:"wl-band"},
     h("h1",{class:"wl-title"}, "DIY LLM"),
     h("p",{class:"wl-promise"}, "Take a language model apart, piece by piece. Every piece is a demo you can play with."),
-    h("p",{class:"wl-meta"}, "Free · About 2½ hours · Works offline · No install")));
+    h("p",{class:"wl-meta"}, h("span",{class:"nw"}, "Free · About 2½ hours"), h("span",{class:"sep"}, " · "), h("span",{class:"nw"}, "Runs in your browser · No install")),
+    h("p",{class:"wl-byline"}, "By ", h("a",{href:"https://github.com/NabarunCode", rel:"author"}, "Nabarun"), ` · Updated ${updatedLabel()}`)));
   // three action cards, each one link with its own heading
   const card = (cls, href, tile, title, line, extra)=> h("a",{class:"wl-card " + cls, href},
     h("span",{class:"wl-tile", html: TILE[tile]}), h("span",{class:"wl-arrow", html: ARROW}),
@@ -534,7 +573,7 @@ function buildWelcome(){
       : card("continue resume", next ? hrefFor(next.cid, next.sec) : hrefFor("recap"), "read",
           started ? "Continue learning" : "Start reading", next ? `Next up: ${next.title}` : "Every chapter read. The recap is waiting.", bar),
     card("build", M ? M.status().href : "#project-setup", "build", "Build your model",
-      "Walk through building one small model, step by step. It runs on any PC.", h("span",{class:"mode-badge wl-badge"}, "Simulated")),
+      "Walk through building one small model, step by step. Every run is a simulation.", h("span",{class:"mode-badge wl-badge"}, "Simulated")),
     card("demos", "#welcome/demos", "play", "Try the demos", "Five favorites. No reading required.")));
   // the chapter map, one band per part
   const map = h("div",{class:"wl-map"});
@@ -592,7 +631,7 @@ function partEndCard(cid){
 // the eight optional demo challenges live in widgets.js (GOALS); only their count is needed here
 const GOAL_TOTAL = 8;
 function goalCount(){ const v = DIY.store.get("goals", []); return Array.isArray(v) ? new Set(v.filter(x=> typeof x === "string")).size : 0; }
-function fmtDay(t){ return new Date(t).toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"}); }
+function fmtDay(t){ return new Date(t).toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"}); }   // "Dec 2, 2026" (American style, EXP-X-07)
 // the day all 16 chapters were first read: saved the first time it is seen, never overwritten (round3 motivation E4)
 function finishedAt(){
   let at = DIY.store.get("finished", null);
@@ -622,7 +661,7 @@ function finishBlock(){
     h("p",{class:"finish-line"}, FINISH_LINE),
     h("p",{class:"finish-meta"}, `Finished ${when} · ${rec.name} · ${M.paramsText(rec)} params`),
     // the optional demo challenges (round3 motivation E5): counted here and nowhere else
-    h("p",{class:"finish-meta"}, `Challenges done: ${goalCount()} of ${GOAL_TOTAL}`),
+    goalCount() ? h("p",{class:"finish-meta"}, `Challenges done: ${goalCount()} of ${GOAL_TOTAL}`) : null,   // no zero for someone who just finished (EXP-X-07)
     h("p",{class:"finish-actions"}, jump("w-blueprint", "See your model, recapped"), jump("cards-h", "Browse the chapter cards")));
 }
 
@@ -685,6 +724,17 @@ function flatSequence(){
   return seq;
 }
 
+// One quiet line under every page: a way to report a mistake, prefilled with the page, and the privacy note
+// (review 2026-12 BEN-05, PUB-08). Issues go to the public repo that serves the site.
+const ISSUES_URL = "https://github.com/NabarunCode/NabarunCode/issues/new";
+function pageFoot(){
+  const ch = CHAPTERS[currentChapter], title = ch ? ch.title : "DIY LLM";
+  const page = absoluteLink(currentSection && ch && currentSection !== ch.sections[0].id ? `${currentChapter}/${currentSection}` : currentChapter);
+  const url = `${ISSUES_URL}?title=${encodeURIComponent("DIY LLM: " + title)}&body=${encodeURIComponent("Page: " + page + "\n\nWhat looks wrong:\n")}`;
+  return h("p",{class:"page-foot"},
+    "Found a mistake? ", h("a",{href: url, target:"_blank", rel:"noopener"}, "Tell me on GitHub"), " · ",
+    h("a",{href:"#acknowledgements/privacy"}, "Privacy"));
+}
 function buildPager(compact){
   const seq = chapterSequence();
   const idx = seq.findIndex(s=>s.cid===currentChapter);
@@ -884,7 +934,7 @@ function render(){
     if(typeof RECAPS !== "undefined"){
       const list = h("ol",{class:"recap-list"});
       Object.keys(CHAPTER_NUMBERS).forEach(cid=> RECAPS[cid] && list.appendChild(h("li",{},
-        h("a",{href: hrefFor(cid), class:"recap-list-t"}, `${CHAPTER_NUMBERS[cid]}. ${CHAPTERS[cid].title}`), h("p",{}, RECAPS[cid]))));
+        h("a",{href: hrefFor(cid), class:"recap-list-t"}, `${CHAPTER_NUMBERS[cid]}. ${CHAPTERS[cid].title}`), h("p",{html: RECAPS[cid]}))));   // our own build output; keeps <code> (review 2026-12 VIS-06)
       prose.appendChild(h("section",{class:"recap-all", "aria-labelledby":"recap-all-h"}, h("h2",{id:"recap-all-h"}, "Every chapter, in one breath"), list));
     }
     if(typeof CARDS !== "undefined") prose.appendChild(cardGallery());
@@ -905,6 +955,7 @@ function render(){
   if(pe) content.appendChild(pe);
   // bottom pager
   content.appendChild(buildPager(false));
+  content.appendChild(pageFoot());
 
   // demos: the runtime mounts each one as it nears the screen (runtime.js)
   DIY.runtime.mountAll(content);
@@ -955,7 +1006,10 @@ function render(){
     const target = document.getElementById(pendingAnchor);
     pendingAnchor = null;
     if(target){
-      target.scrollIntoView({block:"center"}); // element is already in the DOM; no need to wait a frame
+      // a demo or heading lands at the top, under the bar; a citation or term in the middle (UX-03)
+      const block = target.matches("[data-widget], h2, h3, .ch-section") ? "start" : "center";
+      target.scrollIntoView({block}); // element is already in the DOM; no need to wait a frame
+      pinTarget(target, block);
       target.classList.remove("anchor-flash"); void target.offsetWidth; target.classList.add("anchor-flash");
     }
   }
@@ -1013,7 +1067,7 @@ function buildWorkbench(prose, content){
   frag.appendChild(wb);
   const key = "pane-open:" + cid;
   function setOpen(o){ wb.classList.toggle("pane-open", o); toggle.setAttribute("aria-expanded", String(o)); try{ DIY.store.set(key, o); }catch(e){} }
-  setOpen(DIY.store.get(key, true) !== false);
+  setOpen(true);   // the text always shows now (review 2026-12 decision 6); the toggle stays hidden
   toggle.addEventListener("click", ()=> setOpen(!wb.classList.contains("pane-open")));
   // the reading pane switch lives in the context bar (wide screens only)
   const showPane = DIY.store.get("pane", true) !== false;
@@ -1024,10 +1078,10 @@ function buildWorkbench(prose, content){
     sw.addEventListener("click", ()=>{ const on = sw.getAttribute("aria-pressed") !== "true"; sw.setAttribute("aria-pressed", String(on)); wb.classList.toggle("pane-off", !on); content.classList.toggle("wb-side", on); DIY.store.set("pane", on); });
     bar.appendChild(sw);
   }
-  // a pane that scrolls on its own can be reached with the keyboard
-  const tabbable = ()=>{ if(pane.scrollHeight > pane.clientHeight + 2) pane.setAttribute("tabindex", "0"); else pane.removeAttribute("tabindex"); };
-  requestAnimationFrame(()=> setTimeout(tabbable, 0));
-  if(window.ResizeObserver) new ResizeObserver(tabbable).observe(pane);
+  // side by side, the tool stays in view while the text scrolls, unless it is taller than the window
+  const tall = ()=> wb.classList.toggle("wb-tall", tool.offsetHeight > innerHeight - 84);
+  requestAnimationFrame(()=> setTimeout(tall, 0));
+  if(window.ResizeObserver) new ResizeObserver(tall).observe(tool);
   return frag;
 }
 // Code wider than its frame fades at the right edge until it has been scrolled to its end
@@ -1099,7 +1153,7 @@ function setTitle(){
   const chapter = CHAPTERS[currentChapter];
   if(!chapter) return;
   const s = chapter.sections.find(x=> x.id === currentSection);
-  document.title = chapter.hero ? "DIY LLM"
+  document.title = chapter.hero ? "DIY LLM: take a language model apart, piece by piece"
     : (s && s !== chapter.sections[0] ? `${s.title} · ${chapter.title} · DIY LLM` : `${chapter.title} · DIY LLM`);
 }
 // A section counts as read when both hold (round3 motivation C1):
@@ -1481,6 +1535,8 @@ document.addEventListener("DOMContentLoaded", ()=>{
   const pid = partIdForChapter(cid);
   if(pid) collapsedParts.delete(pid);
   buildSidebar();
+  // storage blocked (private mode, strict settings): say so once, quietly, instead of forgetting silently (review 2026-12 ENG-09)
+  if(!DIY.store.available){ const rc = document.getElementById("readCount"); if(rc && !rc.querySelector(".storage-note")) rc.appendChild(h("p",{class:"storage-note", "data-testid":"storage-note"}, "This browser isn’t saving anything, so your progress resets when you close the tab.")); }
   initTheme();
   welcomeBack();
   route(true);
