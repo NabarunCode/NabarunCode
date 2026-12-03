@@ -3296,6 +3296,18 @@ nav.scrolled {
 
 .skip-link:focus { top: 12px; }
 
+
+/* DIY LLM card: the course's own art and wordmark, so the click lands somewhere familiar */
+@font-face{font-family:"DIY Display";src:url("diy-llm/vendor/fonts/SourceSerif4-Display.woff2") format("woff2");font-weight:500 700;font-display:swap;}
+@font-face{font-family:"DIY Italic";src:url("diy-llm/vendor/fonts/SourceSerif4-TextItalic.woff2") format("woff2");font-style:italic;font-display:swap;}
+.course-mark{width:20px;height:20px;vertical-align:-5px;margin-right:8px;border-radius:5px;}
+.course-art{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:16/9;width:100%;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:#0b0d12 url("diy-llm/assets/welcome/atmos-dark-sm.webp") center/cover no-repeat;text-decoration:none;transition:transform .25s ease,border-color .25s ease;}
+.course-art::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 55% at center,rgba(11,13,18,.8),rgba(11,13,18,0));}
+.course-art span{position:relative;}
+.course-art-title{font-family:"DIY Display",Georgia,serif;font-weight:600;font-size:clamp(36px,5vw,56px);color:#f2f3f7;line-height:1;}
+.course-art-tagline{font-family:"DIY Italic",Georgia,serif;font-style:italic;font-size:clamp(12px,1.3vw,15px);color:#c3c8d3;padding:0 16px;text-align:center;}
+.course-art:hover,.course-art:focus-visible{transform:translateY(-2px);border-color:rgba(94,224,138,.5);}
+@media (prefers-reduced-motion: reduce){.course-art{transition:none}.course-art:hover{transform:none}}
 </style>
 
 <script>
@@ -4010,6 +4022,7 @@ nav.scrolled {
         <div>
 
             <div class="project-kicker">
+                <img class="course-mark" src="diy-llm/assets/brand/favicon.svg" alt="" width="20" height="20">
                 FREE INTERACTIVE COURSE
             </div>
 
@@ -4035,7 +4048,7 @@ nav.scrolled {
 
                 <div>
                     <div class="project-result-paper">
-                        16 short chapters · 32 live demos
+                        16 short chapters · hands-on demos throughout
                     </div>
                     <div class="project-result-status">
                         No sign-up · no install · no GPU · runs in your browser
@@ -4070,39 +4083,10 @@ nav.scrolled {
         <div class="project-side">
 
 
-            <div class="research-flow">
-
-                <div class="flow-step">
-                    <div class="flow-number">01</div>
-                    Tokens
-                </div>
-
-                <div class="flow-step">
-                    <div class="flow-number">02</div>
-                    Embeddings
-                </div>
-
-                <div class="flow-step">
-                    <div class="flow-number">03</div>
-                    Attention
-                </div>
-
-                <div class="flow-step">
-                    <div class="flow-number">04</div>
-                    Training
-                </div>
-
-                <div class="flow-step">
-                    <div class="flow-number">05</div>
-                    Fine-tuning
-                </div>
-
-                <div class="flow-step">
-                    <div class="flow-number">06</div>
-                    Chat
-                </div>
-
-            </div>
+            <a class="course-art" href="diy-llm/" aria-label="Open the DIY LLM course">
+                <span class="course-art-title">DIY LLM</span>
+                <span class="course-art-tagline">Take a language model apart, piece by piece.</span>
+            </a>
 
 
         </div>
