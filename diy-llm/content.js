@@ -144,7 +144,7 @@ const CHAPTERS = {
 <p>Enough talk. Let’s build one.</p>
 <p>We’ll start with a tiny statistical model that predicts the next word in a short text.</p>
 <p>Below is that text. Call it a “dataset” if you want to sound fancy. Feel free to edit it.</p>
-<p>This isn’t the model you’ll train later. It’s a warm-up.</p>
+<p>This isn’t the model you’ll build later. It’s a warm-up.</p>
 <div class="playground" data-widget="trainingText" id="w-training-text"></div>
 <p>Training works like this.</p>
 <p>The model walks through the text, one word at a time. It notes which words follow which contexts. Like <strong>found</strong> after <strong>little cat</strong>.</p>
@@ -231,7 +231,7 @@ const CHAPTERS = {
     { id: "transformer-leap", title: "The transformer leap", body: `
 <p class="section-lede">Then came 2017, and a paper called <a href="#acknowledgements/transformer-citation">“Attention Is All You Need.”</a></p>
 <p>It introduced the <strong>transformer</strong>.</p>
-<p>It became the dominant foundation for modern large language models. Including the one you’ll train in DIY LLM.</p>
+<p>It became the dominant foundation for modern large language models. Including the one you’ll build in DIY LLM.</p>
 <h3>Every token can reach back</h3>
 <p>The key idea is <strong>attention</strong>.</p>
 <p>Forget the fixed window and the running summary. Each token can now pull information right from the tokens that matter in its available context.</p>
@@ -256,8 +256,8 @@ const CHAPTERS = {
 <p>Their unit of meaning is the <strong>token</strong>.</p>
 <p>Maybe a whole word. Maybe part of one. Maybe a punctuation mark, or a bit of whitespace.</p>
 <p>Tokenization is the bridge between human text and model math. It decides what the model is allowed to see as one unit. That choice matters a lot. So next, we’ll slow down and build a tokenizer by hand.</p>
-<aside class="recap" aria-label="In one breath"><p class="recap-k">In one breath</p><p>A language model guesses the next token, then guesses again. Older models could only look a few words back. The transformer lets every token look back directly.</p></aside>
 <div class="quick-check" data-cid="what-is-an-lm"></div>
+<aside class="recap" aria-label="In one breath"><p class="recap-k">In one breath</p><p>A language model guesses the next token, then guesses again. Older models could only look a few words back. The transformer lets every token look back directly.</p></aside>
 <p class="signoff">Nabarun <svg class="cup" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 6h9v3.5a4 4 0 0 1-4 4h-1a4 4 0 0 1-4-4z M11.5 7h1a1.8 1.8 0 0 1 0 3.6h-1.2 M5 2.5c-.6.8.6 1.3 0 2.2 M8 2.5c-.6.8.6 1.3 0 2.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
 ` }
   ]
@@ -290,9 +290,9 @@ const CHAPTERS = {
 <p>For BPE, though, the central idea is the one you’re playing with.</p>
 <p>Find common neighboring pieces and merge them. Give the results token IDs. Then let the model work with those pieces instead of raw characters.</p>
 <p>This is why chatbots can stumble on “how many r’s in strawberry?” They never saw the letters, only a couple of pieces. It’s also why the same sentence in Bengali can cost several times more tokens than in English, when the tokenizer learned mostly from English.</p>
+<div class="quick-check" data-cid="tokenization"></div>
 <aside class="recap" aria-label="In one breath"><p class="recap-k">In one breath</p><p>Models read numbers, not text. A tokenizer chops text into reusable pieces and gives each a token ID. BPE learns those pieces by merging the most common neighboring pair, again and again.</p></aside>
 <p class="pull-forward"><em>One problem. A token ID is just a name tag. You can’t do math on a name. Next, we fix that.</em></p>
-<div class="quick-check" data-cid="tokenization"></div>
 <details class="underhood"><summary>Under the hood<span class="uth-time"> · 1 min</span></summary><div class="underhood-body">
 <p>The whole training loop fits in one sentence: count adjacent pairs, merge the most frequent one, repeat.</p>
 <pre><code class="language-python">def step():
@@ -314,7 +314,7 @@ const CHAPTERS = {
     for rule in merges:      # apply learned merges in order
         symbols = apply_merge(symbols, rule.a, rule.b)
     return symbols</code></pre>
-<p>The project tokenizer you’ll train later starts from raw bytes, not these simple characters. That lets it represent any text, with no “unknown character” escape hatch.</p>
+<p>The project tokenizer starts from raw bytes, not these simple characters. That lets it represent any text, with no “unknown character” escape hatch.</p>
 <p>GPT-style byte-level BPE tokenizers make a similar choice. Other production tokenizers work on Unicode text, or use different subword algorithms. All of them add a lot of bookkeeping to keep encoding fast and edge cases predictable.</p>
 </div></details>
 <p class="signoff">Nabarun <svg class="cup" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 6h9v3.5a4 4 0 0 1-4 4h-1a4 4 0 0 1-4-4z M11.5 7h1a1.8 1.8 0 0 1 0 3.6h-1.2 M5 2.5c-.6.8.6 1.3 0 2.2 M8 2.5c-.6.8.6 1.3 0 2.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
@@ -410,8 +410,8 @@ answer = max(candidates, key=lambda word: cosine(vec(word), target))</code></pre
 <p>Position embeddings, whether learned tables or rotations, supply that missing information. A causal mask stops each position from seeing the future. Generation still happens one token at a time.</p></div>
 <p>The embedding is a useful starting point. The later transformer blocks turn it into something shaped by the surrounding context.</p>
 <p>Tokens now carry meaning. Next, we open up the machine that reads them: the <strong>transformer</strong>.</p>
-<aside class="recap" aria-label="In one breath"><p class="recap-k">In one breath</p><p>A token ID fetches a row of learned numbers. Words used alike end up close together, and directions can carry meaning. Position gets added later, inside attention.</p></aside>
 <div class="quick-check" data-cid="embeddings"></div>
+<aside class="recap" aria-label="In one breath"><p class="recap-k">In one breath</p><p>A token ID fetches a row of learned numbers. Words used alike end up close together, and directions can carry meaning. Position gets added later, inside attention.</p></aside>
 <details class="underhood"><summary>Under the hood<span class="uth-time"> · 1 min</span></summary><div class="underhood-body">
 <p>Position enters inside each block’s attention sublayer. RoPE treats each pair of numbers in a query or key vector as coordinates. It rotates them by an angle proportional to the token’s position, with a different frequency per pair.</p>
 <p>The dot product of two rotated vectors then depends on their content and on how far apart they are, but not on where the pair sits in the text:</p>
@@ -674,8 +674,8 @@ total = emb + n_layer * per_block</code></pre>
 <p>Assemble this machine today and ask it for a story, and you’d get noise.</p>
 <p>Every number starts out random.</p>
 <p>To turn them into anything even remotely meaningful, we need training data.</p>
-<aside class="recap" aria-label="In one breath"><p class="recap-k">In one breath</p><p>Tokens, vectors, a stack of identical blocks, a final norm, the output head, then next-token odds. In each block, attention lets tokens talk and the MLP lets each token think. The residual highway and normalization keep deep stacks trainable.</p></aside>
 <div class="quick-check" data-cid="anatomy-of-a-transformer"></div>
+<aside class="recap" aria-label="In one breath"><p class="recap-k">In one breath</p><p>Tokens, vectors, a stack of identical blocks, a final norm, the output head, then next-token odds. In each block, attention lets tokens talk and the MLP lets each token think. The residual highway and normalization keep deep stacks trainable.</p></aside>
 <p class="signoff">Nabarun <svg class="cup" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 6h9v3.5a4 4 0 0 1-4 4h-1a4 4 0 0 1-4-4z M11.5 7h1a1.8 1.8 0 0 1 0 3.6h-1.2 M5 2.5c-.6.8.6 1.3 0 2.2 M8 2.5c-.6.8.6 1.3 0 2.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
 ` }
   ]
@@ -730,16 +730,18 @@ total = emb + n_layer * per_block</code></pre>
 <p>We separate those IDs into a <strong>training set</strong> and a smaller <strong>validation set</strong>.</p>
 <p>Remember the surprise tests at school? A good teacher keeps one question paper hidden. Not to fail anyone, but to check whether the learning is real.</p>
 <p>The validation set is that hidden paper.</p>
-<p>If a downloaded dataset already comes with named training and validation files, the trainer keeps that split. If you bring a corpus without one, it uses the final portion as a fallback validation slice.</p>
+<p>If a dataset already comes with named training and validation files, the trainer keeps that split. Otherwise, it holds back the final portion as the validation slice.</p>
 <p>The model’s weight updates use only the training side. The validation side is held back, so we can check how well the learned patterns carry over to unseen text.</p>
+<details class="in-app"><summary><span class="in-app-glyph" aria-hidden="true"></span><span class="in-app-k">In the Windows app (planned)</span></summary><div class="in-app-body">
 <p>In practice, DIY LLM saves the encoded training and validation data inside your project. So resuming a run doesn’t mean encoding a large corpus all over again.</p>
 <p>The original text stays the source of truth.</p>
+</div></details>
 <p>The exact encoding step isn’t the lesson here. The important bit: some text is for learning. The rest is held back, to check whether learning is actually happening.</p>
 <div class="playground" data-widget="splitPreview" id="w-split"></div>
 <p>Some text teaches. Some text checks. Never mix the two.</p>
+<div class="quick-check" data-cid="training-data"></div>
 <aside class="recap" aria-label="In one breath"><p class="recap-k">In one breath</p><p>Get lots of text. Clean it, and throw out the repeats. Hold some back as the surprise test.</p></aside>
 <p class="pull-forward"><em>We have the machine. We have the text. What we don’t have yet is one good number inside the model.</em></p>
-<div class="quick-check" data-cid="training-data"></div>
 <details class="underhood"><summary>Under the hood<span class="uth-time"> · 2 min</span></summary><div class="underhood-body">
 <p>For a corpus without its own validation file, there’s a fallback. It encodes the documents and carves a validation slice off the end. Here’s a Python/NumPy teaching sketch of that preparation:</p>
 <pre><code class="language-python">data = encode_documents_to_array(tokenizer, documents, dtype=np.uint16)
@@ -784,7 +786,7 @@ y = train[i + 1 : i + 1 + block_size]         # shifted by one = the targets</co
 <p>A checkpoint is a bundle the trainer writes to disk. You can shut down your PC and pick up training later. Think of it as a save file in a video game. Its heart is a snapshot of every model parameter: the current position of every knob.</p>
 <p>A resumable checkpoint also carries the optimizer’s running state. Plus a little metadata: the training step, model shape, tokenizer and data source.</p>
 <p>Load all of that back, and both the model and its training can carry on from where they stopped.</p>
-<p>DIY LLM talks about your model living on disk as a kind of save file. The learned part of that file is the numbers.</p>
+<p>On this site, the checkpoints in the build chapters are simulated. The idea is the same: the learned part of the file is the numbers.</p>
 <p>If a model is nothing but numbers, then learning means finding <em>good</em> numbers. The particular millions of values that make the machine predict text well, instead of babbling.</p>
 <p>Nobody chooses them by hand. That’s partly why people who train models talk about “growing” a model. It’s not how software engineers usually describe their work.</p>
 <p>First, though, we need something more basic. A way to tell good numbers from bad ones.</p>
@@ -817,7 +819,6 @@ y = train[i + 1 : i + 1 + block_size]         # shifted by one = the targets</co
 <h3>Averaging over the whole dataset</h3>
 <p>One prediction isn’t enough to judge a model. It might have got lucky on one word.</p>
 <p>So we don’t judge on one. We run the model across a big batch of real text, and score its prediction at <em>every</em> position. Then we average all of those losses into one number. That average is what people mean by “the loss.” It’s the number you’ll watch fall, step by step, on the live chart during pre-training.</p>
-<p>Two numbers make it readable. A model that guesses uniformly over our 10,000-token vocabulary scores ln 10,000 ≈ 9.2. That’s where every run starts. Take e to the power of the loss, and you get the <strong>perplexity</strong>: roughly how many tokens the model is torn between. A loss of 1.4 is a perplexity of about 4.</p>
 <p>Two numbers make it readable. A model that guesses evenly across our 10,000-token vocabulary scores ln 10,000, about 9.2. That’s where every run starts. Take e to the power of the loss, and you get the <strong>perplexity</strong>: roughly how many tokens the model is torn between. A loss of 1.4 is a perplexity of about 4.</p>
 <p>There’s a consequence hiding in that averaging. It connects straight back to <a class="xref" href="#training-data">the training data chapter</a>.</p>
 <p>Because the loss is an average over your text, the model gets good at predicting <em>whatever you showed it</em>.</p>
@@ -907,7 +908,7 @@ y = train[i + 1 : i + 1 + block_size]         # shifted by one = the targets</co
 <p>Then the strong pairs emerge: <code>th</code>, <code>he</code>, <code>an</code>, a <code>q</code> that insists on <code>u</code>. The bursts start to look pronounceable.</p>
 <p>Within a few hundred steps, it writes confident nonsense with the rough <em>texture</em> of English.</p>
 <p>For a human-made version of that effect, listen to Adriano Celentano’s <a href="#acknowledgements/prisencolinensinainciusol-citation">“Prisencolinensinainciusol”</a>. It’s an Italian pop song whose nonsense lyrics were written to sound like English.</p>
-<p>The transformer you build in DIY LLM will climb the same ladder during pre-training, only further.</p>
+<p>A transformer like the one you’ll build climbs the same ladder during pre-training, only further.</p>
 <p>Characters to words. Words to phrases. Phrases to little stories that almost hold together.</p>
 <p>Notice what the loss curve does at the end, too. It flattens well above zero, against a floor it can never pass. That floor is the best this model could <em>ever</em> do. A single letter of context only tells you so much about the next one.</p>
 <p>The model has learned everything its architecture allows. The leftover loss is uncertainty this model can’t remove. Knowing only the last letter, several next letters stay plausible.</p>
@@ -923,9 +924,9 @@ y = train[i + 1 : i + 1 + block_size]         # shifted by one = the targets</co
 <p>Sometimes training loss keeps falling while validation loss stalls or rises, across several measurements. That widening gap is evidence of <strong>overfitting</strong>. It’s Onkoor, in numbers.</p>
 <p>Validation is inherently noisy, so an occasional bump is not the end of the world. A sustained divergence is the more useful signal.</p>
 <p>During pre-training, the lowest point on the validation curve is a good place to stop. It tells you when that particular run stopped improving predictions on held-out text. Not that the model had nothing left to learn.</p>
+<div class="quick-check" data-cid="how-models-learn"></div>
 <aside class="recap" aria-label="In one breath"><p class="recap-k">In one breath</p><p>A model is a pile of numbers. Loss measures how wrong they are. Gradient descent nudges them downhill, and backpropagation computes the nudge for every number at once.</p></aside>
 <p class="pull-forward"><em>Our model can now predict text. Ask it a question, though, and see what happens.</em></p>
-<div class="quick-check" data-cid="how-models-learn"></div>
 <details class="underhood"><summary>Under the hood<span class="uth-time"> · 1 min</span></summary><div class="underhood-body">
 <p>The demo above and the trainer in DIY LLM run the same four beats. Only the model and the bookkeeping differ. Stripped to its essentials, the training step reads:</p>
 <pre><code class="language-python">loss = model(x, y)              # forward: prediction and cross-entropy loss
@@ -1028,7 +1029,7 @@ weight += learning_rate * (target - probability) * prompt_feature</code></pre>
 <p>The loss then pushes on the gap between those two answers. It rewards the policy for favoring the chosen answer more strongly than the reference does, relative to the rejected answer.</p>
 <p>The frozen reference is a safety rope. Measuring changes against it discourages unconstrained drift, though it can’t guarantee the trained model stays otherwise unchanged.</p>
 <p>A setting called <strong>beta</strong> controls how strongly the objective anchors this trade-off to the reference. At higher values, departures are penalized more strongly. At lower values, the preferences can pull harder.</p>
-<p>In the build chapters, you’ll see exactly this, simulated. Pick the better of two answers a handful of times. Then watch a DPO pass nudge the model toward your choices.</p>
+<p>Try it right here. Pick the better of two answers a handful of times. In Chapter 15, you’ll watch a simulated DPO pass nudge the model toward your choices.</p>
 <h3>Learning from checkable answers</h3>
 <p>For a few years, those two passes were the whole recipe. Then the big labs added a third.</p>
 <p>Some questions have an answer you can check. A math problem has one right number. A piece of code passes its tests, or it doesn’t. Nobody has to squint at two answers and pick one. A small program can do the grading, thousands of times an hour.</p>
@@ -1038,9 +1039,9 @@ weight += learning_rate * (target - probability) * prompt_feature</code></pre>
 <p>That draft is what a chatbot’s “thinking” toggle shows you. Models trained this way are called <strong>reasoning models</strong>. OpenAI’s o1 put the idea in front of the public in 2024, and <a href="#acknowledgements/deepseek-r1-citation">DeepSeek-R1</a> showed in the open how far plain try-check-repeat can go.</p>
 <blockquote class="pullquote"><p>Still next-token prediction. The model just learned that thinking out loud pays.</p></blockquote>
 <p>DIY LLM stops at DPO. RLVR needs many attempts per problem, and that’s far more compute than one PC can spare. But now you know what the third pass is.</p>
+<div class="quick-check" data-cid="how-models-learn-behavior"></div>
 <aside class="recap" aria-label="In one breath"><p class="recap-k">In one breath</p><p>Supervised fine-tuning shows the model the behavior, and grades only the answer. Preference tuning shows two answers and teaches which one wins. Neither changes the machine, only which continuations it favors.</p></aside>
 <p class="pull-forward"><em>That’s every idea. Next, we walk through building one small model, step by step.</em></p>
-<div class="quick-check" data-cid="how-models-learn-behavior"></div>
 <details class="underhood"><summary>Under the hood<span class="uth-time"> · 2 min</span></summary><div class="underhood-body">
 <p>For each preference pair, we format the prompt plus each answer with the same special chat tokens supervised fine-tuning used. The prompt is masked out, exactly like SFT’s loss mask.</p>
 <p>Canonical DPO scores a complete answer with its sequence log-probability: the sum of its token log-probabilities.</p>
@@ -1081,9 +1082,9 @@ loss = -F.logsigmoid(beta * (chosen_gap - rejected_gap))</code></pre>
 <p>We’ll need these tokens later, to frame every conversation in supervised fine-tuning and in the chat view.</p>
 <div class="playground" data-widget="projectSetup" id="w-project-setup"></div>
 <p>Those numbers are My First Model now. Every later chapter uses them.</p>
+<div class="quick-check" data-cid="project-setup"></div>
 <aside class="recap" aria-label="In one breath"><p class="recap-k">In one breath</p><p>A model’s shape is fixed before training: blocks, width, heads, context and tokenizer. Change it later, and the saved weights no longer fit.</p></aside>
 <p class="pull-forward"><em>Next: start from scratch, or borrow someone else’s pre-training.</em></p>
-<div class="quick-check" data-cid="project-setup"></div>
 <p class="signoff">Nabarun <svg class="cup" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 6h9v3.5a4 4 0 0 1-4 4h-1a4 4 0 0 1-4-4z M11.5 7h1a1.8 1.8 0 0 1 0 3.6h-1.2 M5 2.5c-.6.8.6 1.3 0 2.2 M8 2.5c-.6.8.6 1.3 0 2.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
 ` }
   ]
@@ -1114,9 +1115,9 @@ loss = -F.logsigmoid(beta * (chosen_gap - rejected_gap))</code></pre>
 <p>The bigger models write better prose and know more about the world. But every fine-tuning step costs more time and memory.</p>
 <p>The Qwen2.5 models carry a much larger vocabulary, with dedicated tokens for dozens of languages. Pick one of them if your fine-tuning data isn’t mostly English.</p>
 <p>A good rule: prove your fine-tuning data works on a small model first. Then spend the training time on a bigger one.</p>
+<div class="quick-check" data-cid="base-models"></div>
 <aside class="recap" aria-label="In one breath"><p class="recap-k">In one breath</p><p>You can skip pre-training by importing an open base model. It writes fluent text, but it isn’t an assistant yet. Most teams start this way.</p></aside>
 <p class="pull-forward"><em>Starting from scratch? Then your model needs something to read.</em></p>
-<div class="quick-check" data-cid="base-models"></div>
 <p class="signoff">Nabarun <svg class="cup" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 6h9v3.5a4 4 0 0 1-4 4h-1a4 4 0 0 1-4-4z M11.5 7h1a1.8 1.8 0 0 1 0 3.6h-1.2 M5 2.5c-.6.8.6 1.3 0 2.2 M8 2.5c-.6.8.6 1.3 0 2.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
 ` }
   ]
@@ -1143,9 +1144,9 @@ loss = -F.logsigmoid(beta * (chosen_gap - rejected_gap))</code></pre>
 <blockquote class="pullquote"><p>Online doesn’t mean true. Or clean.</p></blockquote>
 <p>Before using a dataset, check its license, provenance and update history. Check any known filters, and whether it contains personal or sensitive material.</p>
 <p>For DIY LLM, I picked a few datasets for you.</p>
+<div class="quick-check" data-cid="pretraining-data"></div>
 <aside class="recap" aria-label="In one breath"><p class="recap-k">In one breath</p><p>Pre-training data teaches the general shape of language. Clean, varied and relevant beats merely big.</p></aside>
 <p class="pull-forward"><em>Data picked. Time to watch the loss fall.</em></p>
-<div class="quick-check" data-cid="pretraining-data"></div>
 <details class="in-app"><summary><span class="in-app-glyph" aria-hidden="true"></span><span class="in-app-k">In the Windows app (planned)</span><span class="in-app-title">Bringing your own text</span></summary><div class="in-app-body">
 <p>Pick the data you want to train on. Preview what your model will read, then download the corpus you want. Or add your own folder or text file.</p>
 <p>Once a source is selected, we can begin pre-training.</p>
@@ -1189,9 +1190,9 @@ loss = -F.logsigmoid(beta * (chosen_gap - rejected_gap))</code></pre>
 <p>AdamW applies weight decay only to matrix multiplication weights: the attention and MLP matrices.</p>
 <p>RMSNorm weights, the token embeddings and the tied output head are left alone. Shrinking those values usually isn’t the regularization we want.</p>
 <p>The default model is still small enough for one PC. It sits in the TinyStories paper’s sub-10M model class.</p>
+<div class="quick-check" data-cid="pretraining"></div>
 <aside class="recap" aria-label="In one breath"><p class="recap-k">In one breath</p><p>A run starts from random numbers, near a loss of 9.2. A short warmup, then a slow decay, carries it down. Validation loss tells you when it stops generalizing.</p></aside>
 <p class="pull-forward"><em>The base model can write now. So how does it pick each word?</em></p>
-<div class="quick-check" data-cid="pretraining"></div>
 <details class="underhood"><summary>Under the hood <span class="tag">Training recipe details</span><span class="uth-time"> · 5 min</span></summary><div class="underhood-body">
 <p>Here’s an abbreviated view of the defaults and load-bearing steps in the training recipe:</p>
 <pre><code class="language-python"># The training recipe, abbreviated, in PyTorch. A teaching sketch of the
@@ -1205,7 +1206,8 @@ cfg = Config(
     lr_decay_steps=None,    # None means the full run length
     grad_clip=1.0,
     dropout=0.0,            # as in the TinyStories checkpoint configs
-    param_dtype="bfloat16",
+    param_dtype="float32",      # weights and AdamW state
+    compute_dtype="bfloat16",   # forward and backward (autocast)
 )
 
 def lr_at(step):
@@ -1236,14 +1238,15 @@ def decay_for(name, weight_decay):
 def train_step(model, optimizer, x, y, step):
     for group in optimizer.param_groups:
         group["lr"] = lr_at(step)              # streamed as \`lr\` every step
-    loss = model(x, y)                         # cross-entropy in float32
+    with torch.autocast("cuda", dtype=torch.bfloat16):
+        loss = model(x, y)                     # cross-entropy in float32
     loss.backward()
     grad_norm = torch.nn.utils.clip_grad_norm_(
         model.parameters(), cfg.grad_clip)     # reported before clipping
     optimizer.step()                           # AdamW, per-parameter decay
     optimizer.zero_grad(set_to_none=True)
     return loss.item(), grad_norm.item()</code></pre>
-<p>The learning-rate helper implements the schedule described above, linear warmup into cosine decay, with one extra setting. <code>lr_decay_steps</code> defaults to the full run length. The live event stream reports the scheduled value as <code>lr</code> on every <code>step</code> event.</p>
+<p>The learning-rate helper implements the schedule described above, linear warmup into cosine decay, with one extra setting. <code>lr_decay_steps</code> defaults to the full run length. The trainer reports the scheduled value as <code>lr</code> at every step.</p>
 <p>Gradient clipping happens after backpropagation and before the AdamW update.</p>
 <p>The trainer computes one global norm across the whole gradient tree. It rescales the gradients only if that norm is above <code>grad_clip</code>, and emits the unclipped norm as <code>grad_norm</code>.</p>
 <p>In practice, ordinary updates pass straight through. But a single unusually sharp batch can’t take an outsized step.</p>
@@ -1272,7 +1275,7 @@ def train_step(model, optimizer, x, y, step):
   sections: [
     { id: "sampling", title: "Sampling", body: `
 <div class="lede"><p>A trained model doesn’t write. It hands you odds. Sampling decides which token you actually get.</p></div>
-<p>Sampling is where you try out the base model you trained.</p>
+<p>Sampling is where a base model finally gets to write.</p>
 <p>Below is one moment of generation: the model’s odds for the next token. Move the controls and watch which tokens stay in the running.</p>
 <p>Temperature, top-k, top-p and min-p decide how it chooses what comes next.</p>
 <p><strong>Top-k</strong> keeps only the <code>k</code> likeliest tokens in the running. <strong>Top-p</strong> keeps the smallest set of likeliest tokens whose combined probability reaches <code>p</code>.</p>
@@ -1284,9 +1287,9 @@ def train_step(model, optimizer, x, y, step):
 <p>Think of an exam cutoff set relative to the topper’s score. When the topper is far ahead, more students fall below the line. When the scores are close, more of them make it through.</p>
 <p>It’s the same with tokens. When one token sits far ahead of the rest, min-p clears away more of the unlikely alternatives. When the probabilities are closer together, it leaves more of them in the running.</p>
 <p>That makes it a sensible choice for our small model. But it isn’t <em>the</em> standard choice for small models. Another filter may work better with another model, or another set of sampling controls.</p>
+<div class="quick-check" data-cid="sampling"></div>
 <aside class="recap" aria-label="In one breath"><p class="recap-k">In one breath</p><p>The model hands you odds. Temperature, top-k, top-p and min-p decide how you pick from them. None of them change the weights.</p></aside>
 <p class="pull-forward"><em>It writes. It doesn’t answer yet. That’s next.</em></p>
-<div class="quick-check" data-cid="sampling"></div>
 <details class="in-app"><summary><span class="in-app-glyph" aria-hidden="true"></span><span class="in-app-k">In the Windows app (planned)</span><span class="in-app-title">Sampling your own checkpoint</span></summary><div class="in-app-body">
 <p>Enter a prompt, and watch the model extend it one token at a time. Your text stays gray. Its continuation appears in blue.</p>
 <p>Temperature, top-k, top-p, min-p and the seed decide how it chooses what comes next.</p>
@@ -1317,9 +1320,9 @@ def train_step(model, optimizer, x, y, step):
 <p>Prefer a focused dataset whose answers are consistent, but whose prompts and topics vary.</p>
 <blockquote class="pullquote"><p>More rows aren’t automatically better.</p></blockquote>
 <p><strong>UltraChat 200k</strong> is intentionally oversized for this tiny model. A smaller dataset may teach the behavior you want more clearly.</p>
+<div class="quick-check" data-cid="fine-tuning-data"></div>
 <aside class="recap" aria-label="In one breath"><p class="recap-k">In one breath</p><p>Fine-tuning data is conversations: a user turn, and the assistant reply you want. Focused, consistent examples teach better than a big pile.</p></aside>
 <p class="pull-forward"><em>Examples picked. Now teach with them.</em></p>
-<div class="quick-check" data-cid="fine-tuning-data"></div>
 <details class="in-app"><summary><span class="in-app-glyph" aria-hidden="true"></span><span class="in-app-k">In the Windows app (planned)</span><span class="in-app-title">Your own data and saved mixes</span></summary><div class="in-app-body">
 <p>Preview the recommended datasets, or add your own <code>.jsonl</code> file or folder. Then select one to continue.</p>
 <p>Each example must be one JSON object on one line of a <code>.jsonl</code> file. The object has a <code>messages</code> array, and each message has a <code>role</code> and some <code>content</code>:</p>
@@ -1364,9 +1367,7 @@ def train_step(model, optimizer, x, y, step):
   sections: [
     { id: "supervised-fine-tuning", title: "Supervised fine-tuning", body: `
 <div class="lede"><p>Same model. Same next-token game. A narrower diet. Will it learn to answer instead of ramble?</p></div>
-<p><a class="xref" href="#how-models-learn-behavior/supervised-fine-tuning">Supervised fine-tuning</a> explains why training on demonstrations changes how a model responds. Here, we’ll run that training pass and watch the change happen.</p>
-<p>Fine-tuning starts from your pre-trained checkpoint, and saves its work as a separate SFT checkpoint.</p>
-<p>The base model stays untouched, so you can compare the two afterwards. As with pre-training, you can pause and resume the run at any time.</p>
+<p><a class="xref" href="#how-models-learn-behavior/supervised-fine-tuning">Supervised fine-tuning</a> explains why training on demonstrations changes how a model responds. Here, we’ll follow a simulated run of that training pass, and see what changes.</p>
 <h2>Reading the run</h2>
 <div class="playground" data-widget="trainingSim" data-mode="sft" id="w-sft-sim"></div>
 <p>Just like in pre-training, the blue curve is training loss. The orange points are validation loss, measured on conversations held back from training.</p>
@@ -1374,11 +1375,13 @@ def train_step(model, optimizer, x, y, step):
 <p>Falling losses mean those replies are becoming less surprising.</p>
 <p>What if training loss keeps falling while validation loss trends upward, across several measurements? Then the model is fitting the training examples more closely, without improving on the held-out ones. Onkoor again.</p>
 <h2>What to look for</h2>
-<p>In a real run, the next step is to give the base model and the fine-tuned one the same prompt. Look for the behavior you trained, not just smoother prose. The fine-tuned one should answer as an assistant, instead of continuing the prompt as ordinary text.</p>
+<p>In a real run, the next step is to give the base model and the fine-tuned one the same prompt. Look for the behavior the examples taught, not just smoother prose. The fine-tuned one should answer as an assistant, instead of continuing the prompt as ordinary text.</p>
+<div class="quick-check" data-cid="supervised-fine-tuning"></div>
 <aside class="recap" aria-label="In one breath"><p class="recap-k">In one breath</p><p>Supervised fine-tuning trains on whole conversations but grades only the assistant’s reply. Validation loss shows whether it’s learning or memorizing.</p></aside>
 <p class="pull-forward"><em>It answers now. Next, teach it some taste.</em></p>
-<div class="quick-check" data-cid="supervised-fine-tuning"></div>
 <details class="in-app"><summary><span class="in-app-glyph" aria-hidden="true"></span><span class="in-app-k">In the Windows app (planned)</span><span class="in-app-title">The sample rail, and Before &amp; after</span></summary><div class="in-app-body">
+<p>Fine-tuning starts from your pre-trained checkpoint, and saves its work as a separate SFT checkpoint.</p>
+<p>The base model stays untouched, so you can compare the two afterwards. As with pre-training, you can pause and resume the run at any time.</p>
 <p>The sample rail shows replies saved along the way. Read it for visible changes in behavior.</p>
 <p>Does the model answer in the assistant turn? Does it stay with the prompt? Does it stop cleanly?</p>
 <p>The samples will still be uneven, especially early in the run. But they make the transition easier to see than the loss alone.</p>
@@ -1399,15 +1402,11 @@ def train_step(model, optimizer, x, y, step):
   sections: [
     { id: "direct-preference-optimization", title: "Direct preference optimization", body: `
 <div class="lede"><p>Remember the two cups of green tea? This is the tasting.</p></div>
-<p><a class="xref" href="#how-models-learn-behavior/direct-preference-optimization">Direct preference optimization</a> explains how learning from a chosen and a rejected answer works. Here, we’ll collect those comparisons, run the training pass, and inspect the result.</p>
-<p>DPO starts from your supervised fine-tuning checkpoint, and saves a separate DPO checkpoint.</p>
-<p>The SFT model stays untouched, so you can compare the two afterwards. You can pause and resume the run at any time.</p>
+<p><a class="xref" href="#how-models-learn-behavior/direct-preference-optimization">Direct preference optimization</a> explains how learning from a chosen and a rejected answer works. Here, we’ll follow a simulated run on your comparisons, and read the result.</p>
 <h2>Building preference data</h2>
 <p>In Chapter 7 you picked between pairs of answers. The simulated run below trains on those pairs. No pairs saved? It uses four sample pairs instead.</p>
 <p>You don’t need to write down a rule for every choice. Apply your judgment as consistently as you can.</p>
 <p>DIY LLM includes DPO to show how language models are built all the way through post-training. Not every small model needs a long preference-tuning campaign.</p>
-<p>For a model this size, you may not want to spend more than half an hour choosing answers. That’s enough time to see the technique work.</p>
-<p>Improving the pre-training or supervised fine-tuning data is usually a better use of the next hour.</p>
 <h2>Reading the run</h2>
 <div class="playground" data-widget="trainingSim" data-mode="dpo" id="w-dpo-sim"></div>
 <p>For the logistic DPO loss used here, the model being trained and its frozen SFT reference start with identical weights.</p>
@@ -1417,10 +1416,14 @@ def train_step(model, optimizer, x, y, step):
 <blockquote class="pullquote"><p>Four pairs unlock it. Forty teach it.</p></blockquote>
 <h2>Taste test</h2>
 <p>You can also carry on in <a class="xref" href="#chat">Chat with your model</a>. There, you can switch between the base, SFT and DPO stages side by side.</p>
+<div class="quick-check" data-cid="direct-preference-optimization"></div>
 <aside class="recap" aria-label="In one breath"><p class="recap-k">In one breath</p><p>DPO learns from pairs: a chosen answer and a rejected one. A frozen copy keeps it from drifting too far. A few pairs move it a little. Many pairs teach it.</p></aside>
 <p class="pull-forward"><em>All three stages are done. Time to meet them.</em></p>
-<div class="quick-check" data-cid="direct-preference-optimization"></div>
 <details class="in-app"><summary><span class="in-app-glyph" aria-hidden="true"></span><span class="in-app-k">In the Windows app (planned)</span><span class="in-app-title">The ballot, the held-out numbers and the taste test</span></summary><div class="in-app-body">
+<p>DPO starts from your supervised fine-tuning checkpoint, and saves a separate DPO checkpoint.</p>
+<p>The SFT model stays untouched, so you can compare the two afterwards. You can pause and resume the run at any time.</p>
+<p>For a model this size, you may not want to spend more than half an hour choosing answers. That’s enough time to see the technique work.</p>
+<p>Improving the pre-training or supervised fine-tuning data is usually a better use of the next hour.</p>
 <p>The preference ballot asks your SFT checkpoint the same question twice. Sampling includes randomness, so the two attempts can produce different answers.</p>
 <p>Click the answer you’d rather receive. DIY LLM saves one preference pair: the prompt, your chosen answer and the rejected answer.</p>
 <p>If both answers are identical, there’s nothing to learn from the comparison, so the pair isn’t saved. Sample again instead. After each choice, the ballot moves on to another prompt.</p>
@@ -1445,7 +1448,7 @@ def train_step(model, optimizer, x, y, step):
   sections: [
     { id: "chat", title: "Chat with your model", body: `
 <div class="lede"><p>Time to chat with your little creation. Three stages, one prompt, side by side.</p></div>
-<p>Pick a stage: base, supervised fine-tuned, or preference-tuned. Then pick a prompt. The replies here are scripted from real small-model behavior, so you can compare the three stages side by side.</p>
+<p>Pick a stage: base, supervised fine-tuned, or preference-tuned. Then pick a prompt. The replies here are written by hand to show how each stage typically behaves, so you can compare the three side by side. A model this small would be rougher.</p>
 <div class="playground" data-widget="chatDemo" id="w-chat"></div>
 <p>Don’t let the bubbles and the blinking cursor fool you. Underneath, the model is still reading a transcript and guessing the next token.</p>
 <h2>The interface is a thin shell</h2>
@@ -1455,7 +1458,7 @@ def train_step(model, optimizer, x, y, step):
 <blockquote class="pullquote"><p>Bubbles on the outside. Next-token prediction inside.</p></blockquote>
 <p>Your message and the model’s reply are flattened into one long string. It’s framed with the tokenizer’s reserved special tokens: <code>&lt;|system|&gt;</code>, <code>&lt;|user|&gt;</code>, <code>&lt;|assistant|&gt;</code> and <code>&lt;|end|&gt;</code>. Each is a single token ID that ordinary text can never produce.</p>
 <p>That whole transcript is fed back in on every turn. The shell then adds a fresh <code>&lt;|assistant|&gt;</code> marker and lets the model continue from there. And the model only sees its last 512 tokens, so in a long chat the earliest turns quietly fall out of view.</p>
-<p>Open <strong>Transcript</strong> to see the exact text the model reads, special tokens and all.</p>
+<p>Press <strong>Show transcript</strong> to see the exact text the model reads, special tokens and all.</p>
 <h2>How to read what it does</h2>
 <p>An untuned base model mostly <em>continues</em> your text, instead of answering it. A fine-tuned checkpoint may do better, but at this scale it’s still fragile.</p>
 <p>The verdict line under each reply names whatever the model just did:</p>
@@ -1471,8 +1474,8 @@ def train_step(model, optimizer, x, y, step):
 <p>And yet, every coherent sentence your model produces comes from the things you’ve learned and done in DIY LLM.</p>
 <p>Clean data. A sound architecture. Patient training.</p>
 <p>What it’s <em>missing</em> is scale, broad data, and lots more practice at the behavior you want.</p>
-<aside class="recap" aria-label="In one breath"><p class="recap-k">In one breath</p><p>A chat is a transcript with special tokens, fed back in on every turn. The shell adds <code>&lt;|assistant|&gt;</code>, and the model predicts the next token.</p></aside>
 <div class="quick-check" data-cid="chat"></div>
+<aside class="recap" aria-label="In one breath"><p class="recap-k">In one breath</p><p>A chat is a transcript with special tokens, fed back in on every turn. The shell adds <code>&lt;|assistant|&gt;</code>, and the model predicts the next token.</p></aside>
 <details class="in-app"><summary><span class="in-app-glyph" aria-hidden="true"></span><span class="in-app-k">In the Windows app (planned)</span><span class="in-app-title">The token X-ray</span></summary><div class="in-app-body">
 <p><strong>Low sampled-token probability</strong>: under the current temperature and min-p, top-k and top-p settings, the sampled tokens often had low probability after filtering. With the token X-ray on, each token is highlighted by that post-filter probability. A stronger highlight means a more confident pick. Clicking a token shows the other tokens that survived the filters at that step, each with its chance of being picked. Faintly highlighted text helps you compare replies made with the same settings. But on its own, it isn’t a diagnosis of undertraining.</p>
 </div></details>
@@ -1504,7 +1507,7 @@ def train_step(model, optimizer, x, y, step):
   "eyebrow": "Reference",
   sections: [
     { id: "glossary", title: "Glossary", body: `
-<p>Every term the course defines along the way, in one place. Each one links back to where it’s first explained.</p>
+<p>Key terms from the course, in one place. Each one links back to where it’s first explained.</p>
 <dl class="glossary"><div class="gl-entry" id="term-dot-product"><dt>dot product</dt><dd><p>Multiply two vectors number by number, then add it all up. For vectors of similar length, bigger means they point more the same way.</p><p class="gl-where">First explained in <a href="#anatomy-of-a-transformer/back-to-words">Anatomy of a transformer › Back to words</a></p></dd></div>
 <div class="gl-entry" id="term-gradient-descent"><dt>gradient descent</dt><dd><p>The method that nudges every weight a little downhill on the loss. Chapter 6 builds it by hand.</p><p class="gl-where">First explained in <a href="#anatomy-of-a-transformer/inside-one-block">Anatomy of a transformer › Inside one block</a></p></dd></div>
 <div class="gl-entry" id="term-nvidia-h100"><dt>H100</dt><dd><p>NVIDIA’s flagship data-center AI chip of the early 2020s. The big labs train their models on thousands of them at once.</p><p class="gl-where">First explained in <a href="#chat">Chat with your model</a></p></dd></div>
@@ -1537,8 +1540,12 @@ def train_step(model, optimizer, x, y, step):
 <h2>Culture</h2>
 <ul class="refs"><li id="prisencolinensinainciusol-citation">Adriano Celentano (1972). “Prisencolinensinainciusol.” A song written to sound like English to Italian ears, without being English.</li></ul>
 <h2>Licenses</h2>
-<p>The website and the PDF use two pieces of other people’s software and data. KaTeX, which typesets the math, is under the MIT license. The GloVe word vectors in the embeddings demos are under the Open Data Commons Public Domain Dedication and License.</p>
-<p>Both notices come with DIY LLM’s source code, in its <code>legal/</code> folder.</p>
+<p>DIY LLM uses three kinds of other people’s work. KaTeX typesets the math, under the MIT license (<a href="vendor/katex/LICENSE">license</a>). The fonts are Inter, Source Serif 4 and JetBrains Mono, under the SIL Open Font License 1.1 (<a href="vendor/fonts/OFL.txt">license</a>). The GloVe word vectors in the embeddings demos are under the Open Data Commons Public Domain Dedication and License (<a href="legal/GloVe-NOTICE.txt">notice</a>).</p>
+<h2 id="privacy">Privacy</h2>
+<p>No accounts. No cookies. No analytics. Your progress, your quiz answers and your model’s settings are saved in this browser only. Nothing you type into a demo leaves your device.</p>
+<p>To remove it all, clear this site’s data in your browser. The site is hosted on GitHub Pages, which keeps its own server logs. See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub’s privacy statement</a>.</p>
+<h2 id="changes">Changes</h2>
+<ul class="refs"><li><strong>December 2, 2026.</strong> First public release.</li><li><strong>December 3, 2026.</strong> A thank-you to Language Model Builder in the Introduction, and a new section in Chapter 7: learning from checkable answers.</li><li><strong>December 2026.</strong> Clearer labels on what’s simulated, a byline, a share card for every chapter, and a privacy note.</li></ul>
 ` }
   ]
 }
@@ -1546,9 +1553,9 @@ def train_step(model, optimizer, x, y, step):
 };
 
 // minutes to read: body words / 200 + 2 per demo (1 per figure); drawers apart at 150 wpm (round3 learning B-L2)
-const READING_TIMES = {"welcome": {"total": 5, "sections": {"welcome": 1}, "drawer": 0, "demos": 0}, "introduction": {"total": 5, "sections": {"introduction": 2}, "drawer": 0, "demos": 0}, "what-is-an-lm": {"total": 15, "sections": {"what-is-an-lm": 10, "earlier-language-models": 3, "transformer-leap": 3}, "drawer": 2, "demos": 3}, "tokenization": {"total": 5, "sections": {"tokenization": 5}, "drawer": 1, "demos": 1}, "embeddings": {"total": 10, "sections": {"embeddings": 11}, "drawer": 3, "demos": 2}, "anatomy-of-a-transformer": {"total": 25, "sections": {"anatomy-of-a-transformer": 5, "attention": 5, "inside-one-block": 8, "back-to-words": 2, "sizing-it-up": 5}, "drawer": 6, "demos": 5}, "training-data": {"total": 10, "sections": {"training-data": 9}, "drawer": 2, "demos": 2}, "how-models-learn": {"total": 25, "sections": {"how-models-learn": 3, "loss": 5, "rolling-downhill": 7, "watch-it-learn": 7}, "drawer": 3, "demos": 4}, "how-models-learn-behavior": {"total": 15, "sections": {"how-models-learn-behavior": 2, "supervised-fine-tuning": 4, "direct-preference-optimization": 6}, "drawer": 3, "demos": 2}, "project-setup": {"total": 5, "sections": {"project-setup": 3}, "drawer": 0, "demos": 1}, "base-models": {"total": 5, "sections": {"base-models": 4}, "drawer": 0, "demos": 1}, "pretraining-data": {"total": 5, "sections": {"pretraining-data": 4}, "drawer": 0, "demos": 1}, "pretraining": {"total": 5, "sections": {"pretraining": 5}, "drawer": 5, "demos": 1}, "sampling": {"total": 5, "sections": {"sampling": 4}, "drawer": 0, "demos": 1}, "fine-tuning-data": {"total": 5, "sections": {"fine-tuning-data": 6}, "drawer": 0, "demos": 1}, "supervised-fine-tuning": {"total": 5, "sections": {"supervised-fine-tuning": 4}, "drawer": 0, "demos": 1}, "direct-preference-optimization": {"total": 5, "sections": {"direct-preference-optimization": 5}, "drawer": 0, "demos": 1}, "chat": {"total": 5, "sections": {"chat": 6}, "drawer": 0, "demos": 1}, "recap": {"total": 5, "sections": {"recap": 3}, "drawer": 0, "demos": 1}, "glossary": {"total": 5, "sections": {"glossary": 2}, "drawer": 0, "demos": 0}, "acknowledgements": {"total": 5, "sections": {"acknowledgements": 4}, "drawer": 0, "demos": 0}};
+const READING_TIMES = {"welcome": {"total": 5, "sections": {"welcome": 1}, "drawer": 0, "demos": 0}, "introduction": {"total": 5, "sections": {"introduction": 2}, "drawer": 0, "demos": 0}, "what-is-an-lm": {"total": 15, "sections": {"what-is-an-lm": 10, "earlier-language-models": 3, "transformer-leap": 3}, "drawer": 2, "demos": 3}, "tokenization": {"total": 5, "sections": {"tokenization": 5}, "drawer": 1, "demos": 1}, "embeddings": {"total": 10, "sections": {"embeddings": 11}, "drawer": 3, "demos": 2}, "anatomy-of-a-transformer": {"total": 25, "sections": {"anatomy-of-a-transformer": 5, "attention": 5, "inside-one-block": 8, "back-to-words": 2, "sizing-it-up": 5}, "drawer": 6, "demos": 5}, "training-data": {"total": 10, "sections": {"training-data": 9}, "drawer": 2, "demos": 2}, "how-models-learn": {"total": 20, "sections": {"how-models-learn": 3, "loss": 5, "rolling-downhill": 7, "watch-it-learn": 7}, "drawer": 3, "demos": 4}, "how-models-learn-behavior": {"total": 15, "sections": {"how-models-learn-behavior": 2, "supervised-fine-tuning": 4, "direct-preference-optimization": 6}, "drawer": 3, "demos": 2}, "project-setup": {"total": 5, "sections": {"project-setup": 3}, "drawer": 0, "demos": 1}, "base-models": {"total": 5, "sections": {"base-models": 4}, "drawer": 0, "demos": 1}, "pretraining-data": {"total": 5, "sections": {"pretraining-data": 4}, "drawer": 0, "demos": 1}, "pretraining": {"total": 5, "sections": {"pretraining": 5}, "drawer": 5, "demos": 1}, "sampling": {"total": 5, "sections": {"sampling": 4}, "drawer": 0, "demos": 1}, "fine-tuning-data": {"total": 5, "sections": {"fine-tuning-data": 6}, "drawer": 0, "demos": 1}, "supervised-fine-tuning": {"total": 5, "sections": {"supervised-fine-tuning": 4}, "drawer": 0, "demos": 1}, "direct-preference-optimization": {"total": 5, "sections": {"direct-preference-optimization": 5}, "drawer": 0, "demos": 1}, "chat": {"total": 5, "sections": {"chat": 6}, "drawer": 0, "demos": 1}, "recap": {"total": 5, "sections": {"recap": 3}, "drawer": 0, "demos": 1}, "glossary": {"total": 5, "sections": {"glossary": 2}, "drawer": 0, "demos": 0}, "acknowledgements": {"total": 5, "sections": {"acknowledgements": 4}, "drawer": 0, "demos": 0}};
 
 // the chapter recaps (plain text, for the welcome-back line; round3 learning E-2)
-const RECAPS = {"what-is-an-lm": "A language model guesses the next token, then guesses again. Older models could only look a few words back. The transformer lets every token look back directly.", "tokenization": "Models read numbers, not text. A tokenizer chops text into reusable pieces and gives each a token ID. BPE learns those pieces by merging the most common neighboring pair, again and again.", "embeddings": "A token ID fetches a row of learned numbers. Words used alike end up close together, and directions can carry meaning. Position gets added later, inside attention.", "anatomy-of-a-transformer": "Tokens, vectors, a stack of identical blocks, a final norm, the output head, then next-token odds. In each block, attention lets tokens talk and the MLP lets each token think. The residual highway and normalization keep deep stacks trainable.", "training-data": "Get lots of text. Clean it, and throw out the repeats. Hold some back as the surprise test.", "how-models-learn": "A model is a pile of numbers. Loss measures how wrong they are. Gradient descent nudges them downhill, and backpropagation computes the nudge for every number at once.", "how-models-learn-behavior": "Supervised fine-tuning shows the model the behavior, and grades only the answer. Preference tuning shows two answers and teaches which one wins. Neither changes the machine, only which continuations it favors.", "project-setup": "A model’s shape is fixed before training: blocks, width, heads, context and tokenizer. Change it later, and the saved weights no longer fit.", "base-models": "You can skip pre-training by importing an open base model. It writes fluent text, but it isn’t an assistant yet. Most teams start this way.", "pretraining-data": "Pre-training data teaches the general shape of language. Clean, varied and relevant beats merely big.", "pretraining": "A run starts from random numbers, near a loss of 9.2. A short warmup, then a slow decay, carries it down. Validation loss tells you when it stops generalizing.", "sampling": "The model hands you odds. Temperature, top-k, top-p and min-p decide how you pick from them. None of them change the weights.", "fine-tuning-data": "Fine-tuning data is conversations: a user turn, and the assistant reply you want. Focused, consistent examples teach better than a big pile.", "supervised-fine-tuning": "Supervised fine-tuning trains on whole conversations but grades only the assistant’s reply. Validation loss shows whether it’s learning or memorizing.", "direct-preference-optimization": "DPO learns from pairs: a chosen answer and a rejected one. A frozen copy keeps it from drifting too far. A few pairs move it a little. Many pairs teach it.", "chat": "A chat is a transcript with special tokens, fed back in on every turn. The shell adds &lt;|assistant|&gt;, and the model predicts the next token."};
+const RECAPS = {"what-is-an-lm": "A language model guesses the next token, then guesses again. Older models could only look a few words back. The transformer lets every token look back directly.", "tokenization": "Models read numbers, not text. A tokenizer chops text into reusable pieces and gives each a token ID. BPE learns those pieces by merging the most common neighboring pair, again and again.", "embeddings": "A token ID fetches a row of learned numbers. Words used alike end up close together, and directions can carry meaning. Position gets added later, inside attention.", "anatomy-of-a-transformer": "Tokens, vectors, a stack of identical blocks, a final norm, the output head, then next-token odds. In each block, attention lets tokens talk and the MLP lets each token think. The residual highway and normalization keep deep stacks trainable.", "training-data": "Get lots of text. Clean it, and throw out the repeats. Hold some back as the surprise test.", "how-models-learn": "A model is a pile of numbers. Loss measures how wrong they are. Gradient descent nudges them downhill, and backpropagation computes the nudge for every number at once.", "how-models-learn-behavior": "Supervised fine-tuning shows the model the behavior, and grades only the answer. Preference tuning shows two answers and teaches which one wins. Neither changes the machine, only which continuations it favors.", "project-setup": "A model’s shape is fixed before training: blocks, width, heads, context and tokenizer. Change it later, and the saved weights no longer fit.", "base-models": "You can skip pre-training by importing an open base model. It writes fluent text, but it isn’t an assistant yet. Most teams start this way.", "pretraining-data": "Pre-training data teaches the general shape of language. Clean, varied and relevant beats merely big.", "pretraining": "A run starts from random numbers, near a loss of 9.2. A short warmup, then a slow decay, carries it down. Validation loss tells you when it stops generalizing.", "sampling": "The model hands you odds. Temperature, top-k, top-p and min-p decide how you pick from them. None of them change the weights.", "fine-tuning-data": "Fine-tuning data is conversations: a user turn, and the assistant reply you want. Focused, consistent examples teach better than a big pile.", "supervised-fine-tuning": "Supervised fine-tuning trains on whole conversations but grades only the assistant’s reply. Validation loss shows whether it’s learning or memorizing.", "direct-preference-optimization": "DPO learns from pairs: a chosen answer and a rejected one. A frozen copy keeps it from drifting too far. A few pairs move it a little. Many pairs teach it.", "chat": "A chat is a transcript with special tokens, fed back in on every turn. The shell adds <code>&lt;|assistant|&gt;</code>, and the model predicts the next token."};
 // the chapter cards (round3 visualization E2): chapter number -> file name in img/cards/
 const CARDS = {"1": "01-what-is-a-language-model", "2": "02-tokenization", "3": "03-embeddings", "4": "04-anatomy-of-a-transformer", "5": "05-training-data", "6": "06-how-models-learn", "7": "07-how-models-learn-behavior", "8": "08-project-setup", "9": "09-base-models", "10": "10-pre-training-data", "11": "11-pre-training", "12": "12-sampling", "13": "13-fine-tuning-data", "14": "14-supervised-fine-tuning", "15": "15-direct-preference-optimization", "16": "16-chat-with-your-model"};

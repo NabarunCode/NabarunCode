@@ -76,6 +76,9 @@ function guessRow({id, q, options, answer, why, skipLabel, onSkip}){
     const closed = !!(st.done || st.skipped || Number.isInteger(st.pick));
     const hadFocus = ask.contains(document.activeElement);
     ask.style.visibility = closed ? "hidden" : ""; ask.inert = closed;
+    // the demo's answer (its Notice line, a drawn hint) waits for the guess (review 2026-12 LRN-02)
+    const state = st.done ? "done" : st.skipped ? "skipped" : Number.isInteger(st.pick) ? "picked" : "open";
+    if(el.dataset.state !== state){ el.dataset.state = state; el.dispatchEvent(new CustomEvent("guesschange", {bubbles: true})); }
     out.classList.toggle("shown", closed);
     if(st.done) out.textContent = st.text;
     else if(Number.isInteger(st.pick)) out.textContent = `You guessed ${options[st.pick]}. Now try it.`;
@@ -93,7 +96,7 @@ function guessRow({id, q, options, answer, why, skipLabel, onSkip}){
     if(typeof announce === "function") announce(text);
   }
   paint();
-  return {el, reveal};
+  return {el, reveal, closed: ()=> el.dataset.state !== "open"};
 }
 /* Round percentages so they add up to exactly 100 (largest remainder). */
 function pct100(ws){
@@ -2396,8 +2399,12 @@ function mountLossMeter(container){
   const nudge = (a,b)=>{ const la=-Math.log(a), lb=-Math.log(b), d=lb-la;
     return h("div",{class:"lm-nudge"}, h("span",{class:"lm-nudge-k"}, `${pc(a)} → ${pc(b)}`),
       h("span",{}, `loss ${la.toFixed(2)} → ${lb.toFixed(2)}`), h("strong",{class: d>0 ? "lm-worse" : "lm-better"}, `${d>0?"+":"−"}${Math.abs(d).toFixed(2)}`)); };
-  body.appendChild(h("div",{class:"lm-compare"}, h("div",{class:"lm-compare-title"}, "Compare two nudges"),
-    nudge(0.90, 0.95), nudge(0.02, 0.005)));
+  const compare = h("div",{class:"lm-compare"}, h("div",{class:"lm-compare-title"}, "Compare two nudges"),
+    nudge(0.90, 0.95), nudge(0.02, 0.005));
+  body.appendChild(compare);
+  // the two costs are the guess's answer: they show once the guess is in (review 2026-12 LRN-02)
+  const veil = ()=> compare.classList.toggle("veiled", !guess.closed());
+  veil(); guess.el.addEventListener("guesschange", veil);
   // the chart kit draws at the card's real width (chartkit.js)
   const YMAX = 5;
   const chart = DIY.chart.create(chartHost, {aspect: 0.36, aspectCompact: 0.62, minHeight: 200,
@@ -2830,8 +2837,8 @@ function mountWatchItLearn(container){
         k.axis({side: "bottom", scale: sx, ticks: [0, rung/2, rung].filter(v=> v <= xMax + 1e-6)});
         k.ref(sy(RANDOM_GUESS_LOSS), {label: `random guessing · ${RANDOM_GUESS_LOSS.toFixed(2)}`});
         // the floor's label goes under its line: the loss can never go below it, so the curve never covers it
-        k.ref(sy(FLOOR));
-        k.label(`the floor · ${FLOOR.toFixed(2)}`, k.plot.x + k.plot.w - 2, sy(FLOOR) + 12, {align: "right", color: k.color("text-faint"), weight: 400, size: 12, tries: []});
+        if(lossHistory.length) k.ref(sy(FLOOR));   // the floor is the answer to the Try's guess: it shows once training starts (LRN-02)
+        if(lossHistory.length) k.label(`the floor · ${FLOOR.toFixed(2)}`, k.plot.x + k.plot.w - 2, sy(FLOOR) + 12, {align: "right", color: k.color("text-faint"), weight: 400, size: 12, tries: []});
         if(lossHistory.length >= 2){
           const pts = lossHistory.map((l, i)=> [sx(i + 1), sy(l)]);
           k.clip(); k.area(pts, {alpha: .1}); k.line(pts);
@@ -3348,7 +3355,7 @@ function mountTrainingSim(container){
   container.appendChild(pgHead(SPEC.title + " (simulated)"));
   const body = h("div",{class:"pg-body"});
   container.appendChild(body);
-  body.appendChild(modeStrip());
+  body.appendChild(modeStrip(true));
   // an imported base model has nothing to pre-train
   const need = rec=> mode === "pretrain"
     ? (rec.runs.base && rec.runs.base.imported ? {stage:"base", title:"Your imported base model is already pre-trained.",
@@ -3499,6 +3506,7 @@ function buildRunCard(host, mode){
     skipLabel: "Just run it", onSkip: ()=>{ if(run.status === "ready") rc.primary.click(); }});
   host.appendChild(guess.el);
   host.appendChild(rc.el);
+  guess.el.addEventListener("guesschange", ()=> chart && chart.draw());
   host.appendChild(confirmReset);
   const chartHost = h("div",{class:"run-chart"});
   host.appendChild(chartHost);
@@ -3526,7 +3534,7 @@ function buildRunCard(host, mode){
       k.legend(items, {y: 6});
       k.ref(sy(ref[0]), {label: k.compact ? ref[2] : ref[1], align: "left"});   // left: the SIMULATED tag holds the right corner
       k.clip();
-      if(!step && run.status === "ready"){
+      if(!step && run.status === "ready" && guess.closed()){
         k.line(ghost.map(([n, l])=> [sx(n), sy(l)]), {color: k.alpha(k.color("text-faint"), .35)});
         const [gx, gy] = ghost[Math.round(ghost.length*0.55)];
         k.label("a typical run looks like this", sx(gx), sy(gy) - 18, {color: k.color("text-faint"), weight: 400, size: 12, align: "center"});
@@ -3605,10 +3613,13 @@ function buildRunCard(host, mode){
    ============================================================ */
 /* ---- Part III shared pieces (Package D): every tool in the workbench is built from these ---- */
 // The honesty line at the top of every Part III tool (round3 uiux D-UX3). It must say "Simulated".
-function modeStrip(){
+// curve: the page draws a training curve, so say plainly that it is an illustration (review 2026-12 EXP-01).
+function modeStrip(curve){
   return h("p",{class:"mode-strip", "data-testid":"mode-strip"},
     h("span",{class:"mode-badge"}, "Simulated"),
-    h("span",{}, "The steps, settings and curve shapes follow a real run. No model trains on this page."));
+    h("span",{}, curve
+      ? "The settings match the course’s recipe; the curve is an illustration, not a recorded run. No model trains on this page."
+      : "No model runs on this page."));
 }
 // One status line per tool: it says the last change in words (uiux R3).
 function toolStatus(first){
@@ -4010,7 +4021,7 @@ function mountChatDemo(container){
   const seg = h("div",{class:"seg chat-steps", role:"tablist", "aria-label":"Checkpoint"});
   const segBtns = STAGES.map(([k, long, short])=>{
     const tag = h("span",{class:"chat-step-tag"});
-    const b = h("button",{type:"button", role:"tab", "data-multiline":"", class:"chat-step", onclick:()=>{ if(k === stage) return; stage = k; newChat(); paintSteps(); status.say(`Switched to ${LABEL[k]}. A new chat starts.`); }},
+    const b = h("button",{type:"button", role:"tab", "data-multiline":"", class:"chat-step", onclick:()=>{ if(k === stage) return; switchTo(k); }},
       h("span",{class:"chat-step-long"}, long), h("span",{class:"chat-step-short", "aria-hidden":"true"}, short), tag);
     b.dataset.k = k; seg.appendChild(b); return {b, tag};
   });
@@ -4035,10 +4046,8 @@ function mountChatDemo(container){
   const main = h("div",{class:"chat-main"}, h("div",{class:"chat-col"}, sysChip, log, newPill), sheet);
   body.appendChild(main);
   const prompts = h("div",{class:"chat-prompts"}, CHAT_PROMPTS.map((q, i)=> h("button",{type:"button", class:"btn secondary chat-prompt", onclick:()=> ask(i)}, q)));
-  const input = h("input",{type:"text", disabled:"", placeholder:"Pick a prompt below. Replies are scripted; no model runs here.", "aria-label":"Message your model", "aria-describedby":"chat-why"});
-  const send = h("button",{type:"button", class:"btn", disabled:""}, "Send");
-  body.append(prompts, h("div",{class:"chat-composer"}, input, send),
-    h("p",{class:"hint-text chat-why", id:"chat-why"}, "Free-form chat needs a trained model. This page replays three answers."));
+  // no disabled text field: one honest line instead (review 2026-12 UX-01)
+  body.append(prompts, h("p",{class:"hint-text chat-why", id:"chat-why"}, "Replies are scripted. Free-form chat needs a trained model."));
   const status = toolStatus();
   body.appendChild(status.el);
 
@@ -4061,9 +4070,16 @@ function mountChatDemo(container){
     const ready = !!rec.runs[stage];
     prompts.hidden = !ready;
     if(!ready && !busy) showEmpty();
+    // a run just arrived (e.g. "Use a sample checkpoint"): swap the stale empty state for a fresh chat, prompts first
+    else if(ready && !busy && log.querySelector(".empty-state")){
+      showEmpty();
+      const first = prompts.querySelector("button"); if(first && (log.contains(document.activeElement) || document.activeElement === document.body)) first.focus({preventScroll:true});
+    }
   }
   function showEmpty(){
-    const n = M.needs("chat-" + stage, rec);
+    let n = M.needs("chat-" + stage, rec);
+    // one press readies all three stages, so the side-by-side Try works at once (UX-02)
+    if(n) n = {...n, secondary: {label: "Use sample checkpoints for all three", action: ()=> M.useSample("dpo")}};
     log.replaceChildren(n ? emptyState(n) : h("p",{class:"chat-hint"}, `New chat with ${LABEL[stage]} (simulated). Pick a prompt.`));
     log.classList.toggle("is-empty", !!n);
   }
@@ -4103,9 +4119,24 @@ function mountChatDemo(container){
     const r = log.getBoundingClientRect();
     if(r.bottom > innerHeight || r.top < 0) log.scrollIntoView({block: "nearest", behavior: DIY.reduced && DIY.reduced.matches ? "auto" : "smooth"});
   }
+  // one conversation across stages (review 2026-12 UX-02): each reply is labeled with its stage, so switching only
+  // changes who answers next. "New chat" is the only thing that clears. A stage with no run yet shows its empty state.
+  function switchTo(k, quiet){
+    stage = k;
+    if(!rec.runs[k]){ newChat(); paintSteps(); if(!quiet) status.say(`Switched to ${LABEL[k]}.`); return; }
+    paintSteps();
+    if(!quiet) status.say(`Switched to ${LABEL[k]}. The next reply comes from ${LABEL[k]}.`);
+  }
+  let queue = [];
+  function askAll(i){
+    const order = STAGES.map(([k])=> k).filter(k=> rec.runs[k]);
+    const asked = msgs.filter(m=> m[0] === "assistant" && m[2] && m[2].q === i).map(m=> m[2].stage);
+    queue = order.filter(k=> !asked.includes(k));
+    const next = queue.shift(); if(next) ask(i, next);
+  }
   function ask(i, at){
     if(busy) return;
-    if(at && at !== stage){ stage = at; newChat(); paintSteps(); }
+    if(at && at !== stage) switchTo(at, true);
     if(!rec.runs[stage]) return;
     const q = CHAT_PROMPTS[i], r = CHAT_SCRIPTS[stage][i];
     busy = true; body.classList.add("busy");
@@ -4117,7 +4148,7 @@ function mountChatDemo(container){
     const cut = r.text.indexOf("<|user|>");
     const shown = cut >= 0 ? r.text.slice(0, cut).trim() : r.text;
     const tail = stage === "base" ? " … (cut off at the token limit)" : cut >= 0 ? " … (the shell cut it at <|user|>)" : "";
-    const meta = {...r, stage};
+    const meta = {...r, stage, q: i};
     const typing = h("div",{class:"chat-msg assistant typing", "aria-label":"Writing"}, h("span"), h("span"), h("span"));
     log.appendChild(typing); atBottom = true; keepInView(true);
     const finish = ()=>{
@@ -4128,9 +4159,10 @@ function mountChatDemo(container){
       turns.push(["assistant", r.text, stage !== "base" && cut < 0]);
       pendingCue = false; paintTranscript();
       busy = false; body.classList.remove("busy"); log.setAttribute("aria-busy", "false");
-      addAgain(i);
       keepInView();
       status.say(`${LABEL[stage]} · ${r.verdict}.`);
+      if(queue.length){ const next = queue.shift(); timer = setTimeout(()=>{ if(alive(body)) ask(i, next); }, 400); }
+      else addAgain(i);
     };
     if(DIY.reduced && DIY.reduced.matches){ typing.remove(); finish(); return; }
     timer = setTimeout(()=>{
@@ -4148,14 +4180,17 @@ function mountChatDemo(container){
     }, 250);
   }
   function addAgain(i){
-    const target = stage === "dpo" ? "base" : "dpo";
-    if(!rec.runs[target]) return;
-    const short = STAGES.find(([k])=> k === target)[2];
-    log.appendChild(h("button",{type:"button", class:"chat-again", "aria-label":`Ask the same with ${LABEL[target]}`, onclick:()=> ask(i, target)},
-      h("span",{class:"chat-step-long"}, `Ask the same with ${LABEL[target]} →`), h("span",{class:"chat-step-short", "aria-hidden":"true"}, `Ask ${short} →`)));
+    // offer the stages that haven't answered this question yet: one press asks them in turn, side by side in the log
+    const asked = msgs.filter(m=> m[0] === "assistant" && m[2] && m[2].q === i).map(m=> m[2].stage);
+    const left = STAGES.filter(([k])=> rec.runs[k] && !asked.includes(k));
+    if(!left.length) return;
+    const names = left.map(([k])=> LABEL[k]).join(" and ");
+    const shortNames = left.map(([, , sh])=> sh).join(" + ");
+    log.appendChild(h("button",{type:"button", class:"chat-again", "aria-label":`Ask the same with ${names}`, onclick:()=> askAll(i)},
+      h("span",{class:"chat-step-long"}, `Ask the same with ${names} →`), h("span",{class:"chat-step-short", "aria-hidden":"true"}, `Ask ${shortNames} →`)));
   }
   function newChat(){
-    clearTimeout(timer); busy = false; body.classList.remove("busy"); log.setAttribute("aria-busy", "false");
+    clearTimeout(timer); busy = false; queue = []; body.classList.remove("busy"); log.setAttribute("aria-busy", "false");
     atBottom = true; newPill.hidden = true;
     msgs.length = 0; turns.length = 0; pendingCue = false;
     showEmpty(); paintTranscript();
@@ -4217,7 +4252,7 @@ function mountModelBlueprint(container){
   const srcDefault = h("p",{class:"bp-source"}, "Default shape. ", h("a",{href:"#project-setup"}, "Set your own in Chapter 8"), ".");
   const lBase = h("a",{href:"#base-models"}), lData = h("a",{href:"#pretraining-data"}), lStages = h("a",{href:"#pretraining"}), tStages = h("span");
   const srcFull = h("p",{class:"bp-source"}, h("a",{href:"#project-setup"}, "Shape from Chapter 8"), " · ", lBase, " · ", lData, " · ", lStages, tStages);
-  host.append(note, row, legend, desc, h("p",{class:"hint-text bp-hint"}, "Select a stage to see what it does."), stats, srcDefault, srcFull);
+  host.append(note, row, legend, desc, stats, srcDefault, srcFull);   // a stage is always selected, so no "Select a stage" hint (UX-09)
 
   function paint(){
     const rec = M.get(), c = rec.shape, math = M.math(c), V = 10000;
@@ -4517,7 +4552,7 @@ function addTryNotice(container){
   const onTry = g && tn[0] === g[1];
   const guide = h("div",{class:"pg-guide"},
     tn[0] ? h("p",{class: "pg-try" + (onTry ? " pg-goal" : "")}, h("b",{}, "Try"), " ", onTry ? h("span",{}, tn[0], " ", h("span",{class:"goal-state"})) : tn[0]) : null,
-    h("p",{class:"pg-notice"}, h("b",{}, "Notice"), " ", tn[1]),
+    h("p",{class:"pg-notice"}, h("b",{}, "Notice"), " ", h("span",{class:"pg-notice-t"}, tn[1])),
     g && !onTry ? h("p",{class:"pg-goal"}, h("b",{}, "Challenge"), " ", h("span",{}, g[1], " ", h("span",{class:"goal-state"}))) : null);
   const head = container.querySelector(":scope > .pg-head, :scope > .fig-head");
   const body = container.querySelector(":scope > .pg-body");
@@ -4525,6 +4560,15 @@ function addTryNotice(container){
   else if(body) body.prepend(guide);
   else container.prepend(guide);
   if(g) paintGoal(container);
+  // a demo that asks for a guess keeps its Notice until the guess is in, so the line can't give the answer away (LRN-02)
+  const gs = container.querySelector(".guess");
+  if(gs){
+    // the real line keeps its room (hidden, not removed), so the card never changes height when it appears
+    const t = guide.querySelector(".pg-notice-t"), wrap = h("span",{class:"pg-notice-wrap"}), later = h("span",{class:"pg-later"}, "appears after you guess.");
+    t.replaceWith(wrap); wrap.append(t, later);
+    const show = ()=>{ const open = gs.dataset.state === "open"; wrap.classList.toggle("veiled", open); t.setAttribute("aria-hidden", String(open)); later.hidden = !open; };
+    show(); container.addEventListener("guesschange", show);
+  }
 }
 Object.entries(WIDGETS).forEach(([name, mount])=> defineDemo(name, {mount: (container, ctx)=>{
   const inst = mount(container, ctx);

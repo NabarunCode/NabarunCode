@@ -28,7 +28,7 @@ pre code{background:none;padding:0;}
 /* code blocks stay dark in both themes (terminal look) */
 pre{background:var(--code-surface);color:var(--code-ink);border-color:var(--code-border);}
 pre code{color:inherit;}
-h3[id], [data-widget][id]{scroll-margin-top:24px;}
+h2[id], h3[id], [data-widget][id]{scroll-margin-top:24px;}   /* plus the page's scroll padding under the bar (UX-03) */
 /* phones: anything scrolled into view (anchors, focus, a demo's own scrollIntoView) stops below the app bar */
 @media (max-width:900px){
   html{scroll-padding-top:64px;}

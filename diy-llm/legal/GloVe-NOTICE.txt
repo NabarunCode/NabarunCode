@@ -1,0 +1,9 @@
+GloVe word vectors (data/glove50.json, and its generated copy
+chapters/deliverables/website/data/glove50.js)
+
+A 173-word subset of the 50-dimensional vectors from glove.6B (Wikipedia 2014 + Gigaword 5),
+by Jeffrey Pennington, Richard Socher and Christopher D. Manning, Stanford NLP:
+"GloVe: Global Vectors for Word Representation" (EMNLP 2014). https://nlp.stanford.edu/projects/glove/
+
+The GloVe vectors are made available under the Open Data Commons Public Domain Dedication and
+License (PDDL) v1.0: https://opendatacommons.org/licenses/pddl/1-0/

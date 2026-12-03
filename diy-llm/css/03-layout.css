@@ -539,3 +539,8 @@ h1.page-title{overflow-wrap:break-word;hyphens:auto;}
 
 /* viewport-fit=cover: in landscape on a notched phone, keep the page clear of the side insets (zero everywhere else) */
 body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);}
+/* one quiet line under the pager: report a mistake, privacy (review 2026-12 BEN-05, PUB-08) */
+.page-foot{margin:28px 0 0;text-align:center;font-size:.8125rem;line-height:1.5;color:var(--text-faint);}
+.page-foot a{color:var(--text-dim);text-decoration:underline;text-decoration-color:var(--border);text-underline-offset:3px;}
+.page-foot a:hover{color:var(--accent);text-decoration-color:currentColor;}
+.storage-note{margin:6px 0 0;font-size:.75rem;line-height:1.4;color:var(--text-faint);}

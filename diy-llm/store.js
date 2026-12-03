@@ -1,7 +1,8 @@
 /* ==========================================================================
    DIY.store: the only code that touches browser storage.
-   - Keys live under "diy:<key>" as {v: SCHEMA, d: <data>}. A value with another schema, or one that
-     fails to parse, reads as the fallback and is removed.
+   - Keys live under "diy:<key>" as {v: SCHEMA, d: <data>}. A value saved under an older schema is carried
+     forward through MIGRATE and written back; only a value that fails to parse, or one from a newer or unknown
+     schema, reads as the fallback and is removed (review 2026-12 ENG-01: a schema bump must never wipe progress).
    - When the browser blocks storage (private windows, "block all cookies"), everything works from an
      in-memory Map for the session and is forgotten on reload. Nothing throws.
    - on(key, fn) hears changes made in other tabs (the "storage" event), so two tabs stay in sync.
@@ -11,6 +12,8 @@
 (function(){
   const DIY = window.DIY = window.DIY || {};
   const SCHEMA = 1, PREFIX = "diy:";
+  // MIGRATE[n](key, data) turns schema n data into schema n + 1. Add one entry with every SCHEMA bump.
+  const MIGRATE = {};
 
   function backend(name){
     const mem = new Map();
@@ -34,6 +37,11 @@
         try{
           const box = JSON.parse(raw);
           if(box && box.v === SCHEMA && "d" in box) return box.d;
+          if(box && "d" in box && Number.isInteger(box.v) && box.v < SCHEMA){
+            let v = box.v, d = box.d;
+            while(v < SCHEMA && MIGRATE[v]){ d = MIGRATE[v](key, d); v++; }
+            if(v === SCHEMA){ api.set(key, d); return d; }
+          }
         }catch(e){}
         b.remove(PREFIX + key);          // corrupt or from another schema: forget it
         return fallback;
