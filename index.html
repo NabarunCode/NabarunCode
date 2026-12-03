@@ -3298,10 +3298,10 @@ nav.scrolled {
 
 
 /* DIY LLM card: the course's own art and wordmark, so the click lands somewhere familiar */
-@font-face{font-family:"DIY Display";src:url("diy-llm/vendor/fonts/SourceSerif4-Display.woff2") format("woff2");font-weight:500 700;font-display:swap;}
-@font-face{font-family:"DIY Italic";src:url("diy-llm/vendor/fonts/SourceSerif4-TextItalic.woff2") format("woff2");font-style:italic;font-display:swap;}
+@font-face{font-family:"DIY Display";src:url("/diy-llm/vendor/fonts/SourceSerif4-Display.woff2") format("woff2");font-weight:500 700;font-display:swap;}
+@font-face{font-family:"DIY Italic";src:url("/diy-llm/vendor/fonts/SourceSerif4-TextItalic.woff2") format("woff2");font-style:italic;font-display:swap;}
 .course-mark{width:20px;height:20px;vertical-align:-5px;margin-right:8px;border-radius:5px;}
-.course-art{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:16/9;width:100%;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:#0b0d12 url("diy-llm/assets/welcome/atmos-dark-sm.webp") center/cover no-repeat;text-decoration:none;transition:transform .25s ease,border-color .25s ease;}
+.course-art{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:16/9;width:100%;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:#0b0d12 url("/diy-llm/assets/welcome/atmos-dark-sm.webp") center/cover no-repeat;text-decoration:none;transition:transform .25s ease,border-color .25s ease;}
 .course-art::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 55% at center,rgba(11,13,18,.8),rgba(11,13,18,0));}
 .course-art span{position:relative;}
 .course-art-title{font-family:"DIY Display",Georgia,serif;font-weight:600;font-size:clamp(36px,5vw,56px);color:#f2f3f7;line-height:1;}
@@ -4022,7 +4022,7 @@ nav.scrolled {
         <div>
 
             <div class="project-kicker">
-                <img class="course-mark" src="diy-llm/assets/brand/favicon.svg" alt="" width="20" height="20">
+                <img class="course-mark" src="/diy-llm/assets/brand/favicon.svg" alt="" width="20" height="20">
                 FREE INTERACTIVE COURSE
             </div>
 
@@ -4071,7 +4071,7 @@ nav.scrolled {
 
             <div class="buttons">
 
-                <a href="diy-llm/" class="btn btn-primary">
+                <a href="/diy-llm/" class="btn btn-primary">
                     START THE COURSE · 100% FREE →
                 </a>
 
@@ -4083,7 +4083,7 @@ nav.scrolled {
         <div class="project-side">
 
 
-            <a class="course-art" href="diy-llm/" aria-label="Open the DIY LLM course">
+            <a class="course-art" href="/diy-llm/" aria-label="Open the DIY LLM course">
                 <span class="course-art-title">DIY LLM</span>
                 <span class="course-art-tagline">Take a language model apart, piece by piece.</span>
             </a>
